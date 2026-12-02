@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>나라장터 스쿨넷 사업 비서</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="사업 비서">
+<meta name="theme-color" content="#06222e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
@@ -121,7 +126,74 @@ textarea{width:100%;min-height:340px;font:15px/1.6 "Noto Sans KR",sans-serif;pad
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
 @media(max-width:1100px){.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#chat{position:static;order:2}#panel{order:1;min-height:0}}
-@media(max-width:600px){.grid,.lanes{grid-template-columns:minmax(0,1fr)}#panel{padding:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left;flex:none}.barrow{grid-template-columns:minmax(0,7em) minmax(0,1fr) 4.5em}.rows .r{white-space:normal;font-size:12.5px}.kv{grid-template-columns:6em minmax(0,1fr)}.rec{grid-template-columns:42px minmax(0,1fr);gap:10px}.rec .sc{font-size:23px}}
+/* 데스크톱에서는 안 보이거나 레이아웃에 끼지 않는 모바일용 요소 */
+.hsm,#last,.sheethead,#scrim,.scb,.whysum,.lanesm{display:none}
+.mon{text-decoration:none;color:var(--muted)}.mon:hover{color:var(--ink);text-decoration:underline}
+#hist,.rec .when,.rec .btns{display:contents}
+#log{order:1}#chips{order:2}#f{order:3}.files{order:4}
+#panel{scroll-margin-top:8px}
+@media(max-width:600px){.grid,.lanes{grid-template-columns:minmax(0,1fr)}#panel{padding:16px}table{font-size:13px}.barrow{grid-template-columns:minmax(0,7em) minmax(0,1fr) 4.5em}.rows .r{white-space:normal;font-size:12.5px}.kv{grid-template-columns:6em minmax(0,1fr)}
+  /* 상단: 제목 한 줄 + 자료 시각 한 줄 */
+  header{display:block;padding:10px 16px 8px}
+  h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hsub{display:none}.hsm{display:inline}.mon{margin-left:10px}
+  .blead{display:none}
+  h2{font-size:20px}
+  main{padding-bottom:calc(var(--barh,150px) + 16px)}
+  /* 아래 고정 바: 마지막 답 한 줄 / 칩 한 줄(가로 스크롤) / 입력창 */
+  #chat{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;border-radius:14px 14px 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 18px rgb(0 0 0/.14)}
+  #last{display:flex;order:1;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 16px 4px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+  #last .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #last .h{flex:none;font-size:12.5px;color:var(--muted)}
+  .chips{order:2;flex-wrap:nowrap;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chips .chip{flex:none}
+  form{order:3;padding:6px 16px 10px;border-top:0}
+  /* 대화 기록: 기본은 접고, 누르면 아래에서 올라오는 시트 */
+  #hist{display:none}
+  body.sheet #hist{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:var(--barh,150px);max-height:calc(100dvh - var(--barh,150px) - 56px);background:var(--card);border-radius:14px 14px 0 0;border-top:1px solid var(--line);animation:up .2s ease}
+  body.sheet #scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:29}
+  .sheethead{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+  .sheethead .mini{min-height:44px;padding:0 16px}
+  #log{max-height:none;min-height:0;flex:1}
+  @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+  /* 추천 카드: 점수는 제목 앞 배지, 이유는 한 줄 요약(왜 추천?으로 펼침), 버튼은 같은 폭 한 줄 */
+  .rec{display:block;padding:12px}
+  .rec .sc{display:none}
+  .scb{display:inline-block;font-family:"Space Grotesk",sans-serif;font-size:13px;font-weight:600;line-height:1;padding:4px 7px;border-radius:7px;background:var(--ink);color:var(--bg);margin-right:6px;vertical-align:2px}
+  .rec.hotb .scb{background:var(--hot);color:#fff}
+  .rec .why{display:none}.rec.open .why{display:block}
+  .rec .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .whysum{display:block;margin-top:6px;font-size:12px;letter-spacing:-.01em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec.open .whysum{display:none}
+  .rec .acts{display:block;margin-top:8px}
+  .rec .when{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+  .rec .when .tag{margin:0}
+  .rec .btns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:8px}
+  .rec .btns .mini{min-height:44px;justify-content:center;padding:0 4px;white-space:nowrap}
+  /* 표: 한 건 = 사업명 / 지역·단계 / 금액·날짜 세 줄 */
+  .stack thead{display:none}
+  .stack tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .stack tr::before{content:"";order:2;flex-basis:100%;height:0}
+  .stack td{border:0;padding:1px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+  .stack td.c-n{order:0;flex-basis:100%;font-size:14px;font-weight:500}
+  .stack td.c-2{order:1}
+  .stack td.c-a{order:3;color:var(--muted)}.stack td.c-d{order:4;color:var(--muted)}
+  .stack td.c-a::before,.stack td.c-d::before{content:attr(data-l) " "}
+    .stack td .tag{margin:0}
+  /* 5단계: 단계별 접는 목록 */
+  .lanes{display:none}
+  .lanesm{display:block}
+  .lanem{border-bottom:1px solid var(--line)}
+  .lanem summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:500}
+  .lanem summary::-webkit-details-marker{display:none}
+  .lanem summary .num{font-size:20px;margin-left:auto}
+  .lanem summary::after{content:"▸";color:var(--muted);transition:transform .15s}
+  .lanem[open] summary::after{transform:rotate(90deg)}
+  .lanem.hot summary .num{color:var(--hot)}.lanem.ok summary .num{color:var(--ok)}
+  .lanem .card{margin-bottom:8px}
+  .lanem[open]{padding-bottom:6px}
+}
 @media(prefers-reduced-motion:no-preference){#panel>*{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 </style>
 </head>
@@ -129,17 +201,24 @@ textarea{width:100%;min-height:340px;font:15px/1.6 "Noto Sans KR",sans-serif;pad
 <header>
   <h1>나라장터 스쿨넷 사업 비서</h1>
   <span class="sub" id="hsub">자료 읽는 중…</span>
+  <span class="sub hsm" id="hsubm">자료 읽는 중…</span>
+  <a class="sub mon" href="../">모니터 페이지 →</a>
 </header>
 <p class="alert" id="alert" role="alert" hidden></p>
+<div id="scrim" hidden></div>
 <main>
   <section id="chat" class="box" aria-label="대화">
-    <div id="log" aria-live="polite"></div>
+    <div id="hist" aria-label="대화 기록">
+      <div class="sheethead"><b>대화 기록</b><button class="mini" type="button" id="sheetx">닫기</button></div>
+      <div id="log" aria-live="polite"></div>
+      <div class="files">
+        <button class="chip" type="button" id="subt">부대용역 숨김</button>
+        <span class="src" id="srcs"></span>
+      </div>
+    </div>
+    <button id="last" type="button" aria-controls="hist" aria-expanded="false"><span class="t">자료 읽는 중…</span><span class="h">기록 ▴</span></button>
     <div class="chips" id="chips"></div>
     <form id="f"><input type="text" id="q" placeholder="예: 추천, 뭐가 바뀌었어, 서울 5단계, 무선망" autocomplete="off" aria-label="질문"><button class="go" type="submit">보내기</button></form>
-    <div class="files">
-      <button class="chip" type="button" id="subt">부대용역 숨김</button>
-      <span class="src" id="srcs"></span>
-    </div>
   </section>
   <section id="panel" class="box" aria-live="polite"></section>
 </main>
@@ -169,6 +248,7 @@ function load(raw){
   RMETA = raw.recs_meta || {};
   CH = raw.changes || {base:null, note:'자료 없음', list:[]};
   document.getElementById('hsub').textContent = `자료 기준 ${ASOF || '시각 없음'} · 오늘 ${TODAY} · 나라장터 공공데이터 수집 결과 · AI 없이 규칙으로 동작`;
+  document.getElementById('hsubm').textContent = ASOF ? `자료 ${md(day(ASOF))} ${hm(ASOF)}` : '자료 시각 없음';
   document.getElementById('srcs').textContent = `자료: 스쿨넷 사업 모니터 ${ASOF} · 사업 ${P.length}건 · 원본 ${Object.values(ITEMS).flat().length}행 · 추천 후보 ${num(RMETA['후보_스쿨넷']) + num(RMETA['후보_넓힌'])}건`;
   alertBar();
 }
@@ -213,8 +293,9 @@ const visRecs = () => RECS.filter(recVis);
 const chgVis = () => CH.list.filter(c => showSub || c['분류'] !== '부대용역');
 
 const panel = document.getElementById('panel');
-let redraw = null;
-function show(html, again){ redraw = again || null; panel.innerHTML = html; if (matchMedia('(max-width:900px)').matches) panel.scrollIntoView({behavior:'smooth', block:'start'}); }
+let redraw = null, booted = false, quiet = false;
+// 좁은 화면: 질문·칩을 누르면 결과 카드 맨 위로(첫 화면과 '더 보기'·'관심 없음' 같은 제자리 다시 그리기는 그대로)
+function show(html, again){ redraw = again || null; panel.innerHTML = html; if (booted && !quiet && matchMedia('(max-width:900px)').matches) panel.scrollIntoView({behavior:'smooth', block:'start'}); }
 const pRow = (p, right) => `<li data-p="${p.i}" tabindex="0"><span class="l"><span>${starred(p) ? '★ ' : ''}${esc(p['사업명'])}</span><span class="s">${esc(p.of)} · ${esc(p['분류'])} · ${esc(p['단계'])}${p['배정예산'] ? ' · ' + eok(p['배정예산']) : ''}</span></span><span class="r">${right}</span></li>`;
 const none = '<li>없음</li>';
 const stageTag = p => p['단계'] === '낙찰' ? '<span class="tag ok">낙찰</span>' : isOpen(p) ? `<span class="tag hot">입찰 진행 · ${ddTxt(p['입찰마감일'])}</span>` : opened(p) ? '<span class="tag hot">개찰 지남 · 낙찰 기록 없음</span>' : `<span class="tag">${esc(p['단계'])}</span>`;
@@ -239,13 +320,19 @@ function recWhen(r){
   if (r['상태'] === '입찰공고 대기') return `<span class="tag">입찰공고 대기</span>${r['의견마감'] ? `<span class="sub" style="font-size:13px">의견 마감 ${mdw(r['의견마감'])} 지남</span>` : ''}`;
   return `<span class="tag">사전규격</span>${r['의견마감'] ? `${ddTag(r['의견마감'])} <span class="sub" style="font-size:13px">의견 마감 ${mdw(r['의견마감'])} ${hm(r['의견마감'])}</span>` : ''}`;
 }
+// 모바일 한 줄 요약용 짧은 이름(규칙 순서대로 첫 일치)
+const RSHORT = [[/필터/, '필터'], [/^키워드/, '키워드'], [/^기관/, '기관'], [/^규모/, '규모'], [/사전규격 단계/, '사전규격'], [/^부대용역/, '부대용역'], [/마감 \d+일 이내/, '임박'], [/마감까지|대기/, '남은 날'], [/^지역/, '지역'], [/^금액/, '금액'], [/^업무/, '업무'], [/^제외/, '제외']];
+const rShort = t => (RSHORT.find(([re]) => re.test(t)) || [0, String(t).split(' ')[0]])[1];
+const whySum = r => (r.src === '스쿨넷' ? '' : '넓힌 후보 · ') + r.reasons.filter(x => x.w).map(x => `${rShort(x.t)}${wTxt(x.w)}`).join(' · ');
+const isPhone = () => matchMedia('(max-width:600px)').matches;
 function recCard(r){
   const p = r['사업키'] && PK[r['사업키']], u = link(r['원문링크']);
   return `<div class="rec ${r.flags.includes('마감 임박') ? 'hotb' : ''}"><div class="sc">${r.score}<small>점</small></div><div>
-    <b>${esc(r['사업명'])}</b>
+    <b><span class="scb" aria-label="${r.score}점">${r.score}</span>${esc(r['사업명'])}</b>
     <span class="s">${esc(r.of || '지역 미확인')} · ${esc(r['단계'])} · ${esc(r['업무'])}${r['금액'] ? ` · ${esc(r['금액구분'])} ${eok(r['금액'])}` : ''} · ${esc(r['수요기관'] || r['공고기관'])}</span>
     <div class="why">${srcTag(r)}${r.reasons.map(x => `<span class="tag ${x.w < 0 ? 'hot' : ''}">${esc(x.t)} ${wTxt(x.w)}</span>`).join('')}</div>
-    <div class="acts">${recWhen(r)}${u ? `<a class="mini" href="${esc(u)}" target="_blank" rel="noopener">원문</a>` : ''}${p ? `<button class="mini" type="button" data-p="${p.i}">사업 카드</button>` : ''}<button class="mini" type="button" data-rd="${r.i}">왜 추천?</button><button class="mini" type="button" data-hide="${r.i}">관심 없음</button></div>
+    <div class="whysum">${esc(whySum(r))}</div>
+    <div class="acts"><span class="when">${recWhen(r)}</span><span class="btns">${u ? `<a class="mini" href="${esc(u)}" target="_blank" rel="noopener">원문</a>` : ''}${p ? `<button class="mini" type="button" data-p="${p.i}">사업 카드</button>` : ''}<button class="mini" type="button" data-why="${r.i}" aria-expanded="false">왜 추천?</button><button class="mini" type="button" data-hide="${r.i}">관심 없음</button></span></div>
   </div></div>`;
 }
 let recMore = false;
@@ -299,7 +386,7 @@ function viewChanges(only){
 function viewBrief(){
   const U = upcoming(14), N = recentNew(7), C = s5count(), ST = P.filter(starred), X = P.filter(p => vis(p) && opened(p) && diff(p['개찰일'], TODAY) <= 120);
   const R = visRecs(), L = chgVis(), g = chCounts(L);
-  show(`<h2>${mdw(TODAY)} 브리핑</h2><p class="lead">자료 기준 ${esc(ASOF)} · ${subNote()} · 사업명을 누르면 사업 카드, 지역을 누르면 교육청 카드가 열립니다</p>
+  show(`<h2>${mdw(TODAY)} 브리핑</h2><p class="lead blead">자료 기준 ${esc(ASOF)} · ${subNote()} · 사업명을 누르면 사업 카드, 지역을 누르면 교육청 카드가 열립니다</p>
   <div class="sec" style="margin-bottom:14px"><h3>추천 상위 3건 <span class="sub">후보 ${num(RMETA['후보_스쿨넷']) + num(RMETA['후보_넓힌'])}건 중 점수 순</span></h3>
     ${R.slice(0, 3).map(recCard).join('') || '<p class="sub">추천할 사업이 없습니다.</p>'}
     <p class="note" style="margin-top:4px"><button class="chip" type="button" data-ask="추천">추천 ${mainRecs().length}건 모두 보기</button></p></div>
@@ -320,12 +407,15 @@ function viewBrief(){
 
 function viewStage5(){
   const C = s5count();
-  show(`<h2>5단계 낙찰 ${(C['낙찰'] || []).length}곳 · 입찰 진행 ${(C['입찰공고'] || []).length}곳</h2><p class="lead">사전규격 → 입찰공고 → 낙찰 · 광주·전남과 서울은 권역별 · 카드를 누르면 교육청 카드</p>
-  <div class="lanes">${LANES.map(([k, lab, cls]) => `<div class="lane ${cls}"><h3>${lab} <span class="num">${(C[k] || []).length}</span></h3>${(C[k] || []).sort((a, b) => (b['공고일'] || '').localeCompare(a['공고일'] || '')).map(s => `<div class="card" data-o="${esc(s.of)}" tabindex="0"><b>${esc(s['시도'])}</b>
+  // 같은 카드를 데스크톱은 네 칸, 폰은 단계별 접는 목록(입찰공고만 펼침)에 넣음
+  const cards = k => (C[k] || []).slice().sort((a, b) => (b['공고일'] || '').localeCompare(a['공고일'] || '')).map(s => `<div class="card" data-o="${esc(s.of)}" tabindex="0"><b>${esc(s['시도'])}</b>
     ${k === '낙찰' ? `<span class="s">${esc(s['낙찰업체'])}</span><span class="s">${eok(s['낙찰금액'])} · 예산대비 ${pct(s['예산대비'])}</span>${s['계약기간'] ? `<span class="s">${esc(s['계약기간'])}</span>` : ''}`
     : k === '5단계 공고 없음' ? `<span class="s">${s['자체사업'] ? '자체사업: ' + esc(s['자체사업']) : '본사업 없음'}</span>`
     : `<span class="s">배정예산 ${eok(s['배정예산'])}</span><span class="s">공고 ${md(s['공고일'])}${k === '입찰공고' && s['입찰마감일'] ? ` · 마감 ${md(s['입찰마감일'])} ${day(s['입찰마감일']) >= TODAY ? '(' + ddTxt(s['입찰마감일']) + ')' : '<span style="color:var(--hot)">(지남)</span>'}` : ''}</span>`}
-    </div>`).join('') || '<p class="sub">없음</p>'}</div>`).join('')}</div>
+    </div>`).join('') || '<p class="sub">없음</p>';
+  show(`<h2>5단계 낙찰 ${(C['낙찰'] || []).length}곳 · 입찰 진행 ${(C['입찰공고'] || []).length}곳</h2><p class="lead">사전규격 → 입찰공고 → 낙찰 · 광주·전남과 서울은 권역별 · 카드를 누르면 교육청 카드</p>
+  <div class="lanes">${LANES.map(([k, lab, cls]) => `<div class="lane ${cls}"><h3>${lab} <span class="num">${(C[k] || []).length}</span></h3>${cards(k)}</div>`).join('')}</div>
+  <div class="lanesm">${LANES.map(([k, lab, cls]) => `<details class="lanem ${cls}" ${k === '입찰공고' ? 'open' : ''}><summary>${lab}<span class="num">${(C[k] || []).length}</span></summary>${cards(k)}</details>`).join('')}</div>
   ${Object.keys(C).filter(k => !LANES.some(l => l[0] === k)).map(k => `<p class="note">그 밖 단계 "${esc(k)}": ${C[k].map(s => esc(s['시도'])).join(', ')}</p>`).join('')}
   <p class="note">근거: 5단계 표(${S5.length}행). 입찰공고 줄의 마감 지남은 개찰 뒤 낙찰 결과가 아직 수집되지 않은 상태입니다.</p>`, viewStage5);
 }
@@ -338,7 +428,7 @@ function viewOffice(k){
   <div>${sc ? `<span class="tag">학교 ${esc(sc['합계'])}곳</span>${num(sc['개교예정']) ? `<span class="tag">개교 예정 ${esc(sc['개교예정'])}</span>` : ''}` : ''}${o ? `<span class="tag">배정예산 합계 ${eok(o['배정예산합계'])}</span><span class="tag">낙찰률 평균 ${pct(o['낙찰률평균'])}</span>` : ''}</div>
   ${s5.length ? `<div class="grid" style="margin-top:14px">${s5.map(s => `<div class="sec ${s['단계'] === '입찰공고' ? 'hot' : ''}"><h3>5단계 · ${esc(s['시도'])} <span class="tag ${s['단계'] === '낙찰' ? 'ok' : s['단계'] === '입찰공고' ? 'hot' : ''}">${esc(s['단계'])}</span></h3>
     ${s['사업명'] ? `<dl class="kv"><dt>사업</dt><dd>${esc(s['사업명'])}</dd><dt>배정예산</dt><dd>${eok(s['배정예산'])}</dd>${s['낙찰업체'] ? `<dt>낙찰</dt><dd>${esc(s['낙찰업체'])} · ${eok(s['낙찰금액'])}</dd>` : ''}${s['입찰마감일'] && s['단계'] === '입찰공고' ? `<dt>입찰마감</dt><dd>${mdw(s['입찰마감일'])} ${hm(s['입찰마감일'])} · ${ddTxt(s['입찰마감일'])}</dd>` : ''}${s['학교당배정예산'] ? `<dt>학교당(참고)</dt><dd>${esc(s['학교당배정예산'])}만 원</dd>` : ''}</dl>${s['이력'] ? `<p class="note">${esc(s['이력'])}</p>` : ''}` : `<p class="sub">${s['자체사업'] ? '자체사업: ' + esc(s['자체사업']) : '본사업 없음'}</p>`}</div>`).join('')}</div>` : ''}
-  <div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>사업명</th><th>단계</th><th class="n">공고</th><th class="r">배정예산</th><th>낙찰</th></tr></thead><tbody>${list.slice(0, 60).map(p => `<tr data-p="${p.i}" tabindex="0"><td data-l="사업명">${starred(p) ? '★ ' : ''}${esc(p['사업명'])}${p['분류'] === '부대용역' ? ' <span class="tag">부대용역</span>' : ''}</td><td data-l="단계">${stageTag(p)}</td><td class="n" data-l="공고">${day(p['공고일'])}</td><td class="n r" data-l="배정예산">${eok(p['배정예산'])}</td><td data-l="낙찰">${esc(p['낙찰업체'] || '-')}</td></tr>`).join('') || '<tr><td colspan="5">없음</td></tr>'}</tbody></table></div>
+  <div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>사업명</th><th>단계</th><th class="n">공고</th><th class="r">배정예산</th><th>낙찰</th></tr></thead><tbody>${list.slice(0, 60).map(p => `<tr data-p="${p.i}" tabindex="0"><td class="c-n" data-l="사업명" title="${esc(p['사업명'])}">${starred(p) ? '★ ' : ''}${esc(p['사업명'])}${p['분류'] === '부대용역' ? ' <span class="tag">부대용역</span>' : ''}</td><td class="c-2" data-l="단계">${stageTag(p)}</td><td class="n c-d" data-l="공고">${day(p['공고일'])}</td><td class="n r c-a" data-l="배정예산">${eok(p['배정예산'])}</td><td class="c-2" data-l="낙찰">${esc(p['낙찰업체'] || '-')}</td></tr>`).join('') || '<tr><td colspan="5">없음</td></tr>'}</tbody></table></div>
   ${list.length > 60 ? `<p class="note">최근 60건만 보입니다. 사업명 단어로 물어보면 좁혀집니다.</p>` : ''}
   <p class="note">근거: 시도교육청별 요약, 교육청별 학교 수(NEIS), 5단계 표, 사업별 묶음</p>`, () => viewOffice(k));
 }
@@ -402,7 +492,7 @@ function search(q){
 function viewSearch(q, R){
   const V = R.filter(vis), hid = R.length - V.length;
   show(`<h2>"${esc(q)}" ${V.length}건</h2><p class="lead">사업명·기관·업체·공고번호에서 찾음 · 최신 공고 순${hid ? ` · 부대용역 ${hid}건 숨김` : ''}</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>사업명</th><th>지역</th><th>단계</th><th class="n">공고</th><th class="r">배정예산</th></tr></thead><tbody>${V.slice(0, 80).map(p => `<tr data-p="${p.i}" tabindex="0"><td data-l="사업명">${starred(p) ? '★ ' : ''}${esc(p['사업명'])}</td><td data-l="지역">${esc(p.of)}</td><td data-l="단계">${stageTag(p)}</td><td class="n" data-l="공고">${day(p['공고일'])}</td><td class="n r" data-l="배정예산">${eok(p['배정예산'])}</td></tr>`).join('') || '<tr><td colspan="5">없음</td></tr>'}</tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>사업명</th><th>지역</th><th>단계</th><th class="n">공고</th><th class="r">배정예산</th></tr></thead><tbody>${V.slice(0, 80).map(p => `<tr data-p="${p.i}" tabindex="0"><td class="c-n" data-l="사업명" title="${esc(p['사업명'])}">${starred(p) ? '★ ' : ''}${esc(p['사업명'])}</td><td class="c-2" data-l="지역">${esc(p.of)}</td><td class="c-2" data-l="단계">${stageTag(p)}</td><td class="n c-d" data-l="공고">${day(p['공고일'])}</td><td class="n r c-a" data-l="배정예산">${eok(p['배정예산'])}</td></tr>`).join('') || '<tr><td colspan="5">없음</td></tr>'}</tbody></table></div>
   ${V.length > 80 ? '<p class="note">앞 80건만 보입니다. 단어를 더 넣으면 좁혀집니다.</p>' : ''}`, () => viewSearch(q, R));
 }
 
@@ -419,7 +509,9 @@ function viewWeek(){
 }
 
 const log = document.getElementById('log');
-function say(who, html, refs){ const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html + (refs ? `<div class="refs"><b>근거</b> ${refs}</div>` : ''); log.appendChild(d); log.scrollTop = log.scrollHeight; }
+function say(who, html, refs){ const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html + (refs ? `<div class="refs"><b>근거</b> ${refs}</div>` : ''); log.appendChild(d); log.scrollTop = log.scrollHeight;
+  if (who === 'bot'){ const t = d.cloneNode(true); t.querySelector('.refs')?.remove(); document.querySelector('#last .t').textContent = t.textContent.trim(); } }
+function sheet(open){ document.body.classList.toggle('sheet', open); document.getElementById('scrim').hidden = !open; document.getElementById('last').setAttribute('aria-expanded', open); if (open) log.scrollTop = log.scrollHeight; }
 function findOffice(t){ const c = t.replace(/\s/g, ''); const k = Object.keys(ALIAS).sort((a, b) => b.length - a.length).find(a => c.includes(a)); return k ? ALIAS[k] : null; }
 const pName = p => `${esc(p.of)} ${esc(p['사업명'])}`;
 const rName = r => `${esc(r.of || '')} ${esc(r['사업명'])}`.trim();
@@ -474,17 +566,21 @@ function setSub(v){ showSub = v; const b = document.getElementById('subt'); b.te
 
 const examples = ['오늘 브리핑', '추천', '뭐가 바뀌었어', '새로 나온 거', '5단계 현황판', '마감 일정', '낙찰 업체', '서울', '경기 무선', '개찰 지난 사업', '주간 요약 초안'];
 document.getElementById('chips').innerHTML = examples.map(e => `<button class="chip" type="button" data-ask="${e}">${e}</button>`).join('');
-function ask(t){ t = t.trim(); if (!t) return; say('me', esc(t)); answer(t); }
+function ask(t){ t = t.trim(); if (!t) return; sheet(false); say('me', esc(t)); answer(t); }
 document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); const q = document.getElementById('q'); ask(q.value); q.value = ''; });
 function copy(text, btn){ navigator.clipboard?.writeText(text).then(() => { btn.textContent = '복사됨'; }, () => { btn.textContent = '복사 실패 · 직접 선택해 복사하세요'; }); }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-ask]'), pp = e.target.closest('[data-p]'), oo = e.target.closest('[data-o]'), stb = e.target.closest('[data-star]'), sh = e.target.closest('[data-share]');
-  const hd = e.target.closest('[data-hide]'), rd = e.target.closest('[data-rd]'), ck = e.target.closest('[data-ck]');
+  const hd = e.target.closest('[data-hide]'), rd = e.target.closest('[data-rd]'), ck = e.target.closest('[data-ck]'), wy = e.target.closest('[data-why]');
+  if (e.target.closest('#last')) return sheet(!document.body.classList.contains('sheet'));
+  if (e.target.id === 'scrim' || e.target.id === 'sheetx') return sheet(false);
   if (a) return ask(a.dataset.ask);
-  if (hd){ const r = RECS[+hd.dataset.hide]; HIDDEN = hidden(r) ? HIDDEN.filter(x => x !== r.id) : [...HIDDEN, r.id]; store('g2b-hidden-recs', HIDDEN); say('bot', hidden(r) ? `${rName(r)}은 관심 없음으로 숨겼어요. "숨긴 추천 다시 보여줘"로 되돌릴 수 있어요.` : `${rName(r)} 숨김을 풀었어요.`); return redraw ? redraw() : viewRecs(); }
+  if (wy && isPhone()){ const c = wy.closest('.rec'), o = c.classList.toggle('open'); wy.textContent = o ? '접기' : '왜 추천?'; wy.setAttribute('aria-expanded', o); return; }
+  if (wy){ const r = RECS[+wy.dataset.why]; say('me', `${esc(r['사업명'])} 왜 추천했어`); return explainRec(r); }
+  if (hd){ const r = RECS[+hd.dataset.hide]; HIDDEN = hidden(r) ? HIDDEN.filter(x => x !== r.id) : [...HIDDEN, r.id]; store('g2b-hidden-recs', HIDDEN); say('bot', hidden(r) ? `${rName(r)}은 관심 없음으로 숨겼어요. "숨긴 추천 다시 보여줘"로 되돌릴 수 있어요.` : `${rName(r)} 숨김을 풀었어요.`); quiet = true; redraw ? redraw() : viewRecs(); quiet = false; return; }
   if (rd){ const r = RECS[+rd.dataset.rd]; say('me', `${esc(r['사업명'])} 왜 추천했어`); return explainRec(r); }
-  if (ck){ const k = ck.dataset.ck; say('me', k ? `${esc(k)} 변화` : '변화 전부'); viewChanges(k || undefined); return; }
-  if (e.target.id === 'recmore' || e.target.id === 'recless'){ recMore = e.target.id === 'recmore'; return viewRecs(); }
+  if (ck){ sheet(false); const k = ck.dataset.ck; say('me', k ? `${esc(k)} 변화` : '변화 전부'); viewChanges(k || undefined); return; }
+  if (e.target.id === 'recmore' || e.target.id === 'recless'){ recMore = e.target.id === 'recmore'; quiet = true; viewRecs(); quiet = false; return; }
   if (e.target.id === 'unhide'){ HIDDEN = []; store('g2b-hidden-recs', HIDDEN); viewRecs(); return say('bot', '숨긴 추천을 모두 다시 보이게 했어요.'); }
   if (stb){ const p = P[+stb.dataset.star], k = p['사업키']; STARS = starred(p) ? STARS.filter(x => x !== k) : [...STARS, k]; store('g2b-stars', STARS); viewProj(p); return say('bot', starred(p) ? `${pName(p)}을 관심 사업에 넣었어요.` : '관심 사업에서 뺐어요.'); }
   if (sh){ return copy(shareText(P[+sh.dataset.share]), sh); }
@@ -495,6 +591,10 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-p],[data-o],[data-rd]') && !e.target.matches('button')) e.target.click(); });
 
+// 아래 고정 바 높이를 CSS 변수로(본문 아래 여백·대화 기록 시트 위치)
+const chatBox = document.getElementById('chat'), setBar = () => document.documentElement.style.setProperty('--barh', chatBox.offsetHeight + 'px');
+if (window.ResizeObserver) new ResizeObserver(setBar).observe(chatBox); setBar();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('sheet')) sheet(false); });
 panel.innerHTML = '<p class="lead">수집 자료를 읽는 중…</p>';
 fetch('data/latest.json', {cache:'no-store'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
   .then(raw => {
@@ -502,6 +602,7 @@ fetch('data/latest.json', {cache:'no-store'}).then(r => { if (!r.ok) throw new E
     say('bot', '안녕하세요. 나라장터에서 매일 모은 스쿨넷 사업을 읽고 답합니다. 추천·어제 대비 변화·마감·단계·낙찰을 정리하고, 모든 답에 근거 자료를 붙여요.');
     say('me', '오늘 브리핑');
     answer('오늘 브리핑');
+    booted = true;
   }).catch(err => {
     panel.innerHTML = `<h2>자료를 읽지 못했어요</h2><p class="lead">data/latest.json을 불러오지 못했습니다(${esc(err.message)}). 잠시 뒤 새로고침해 주세요. 계속되면 노트북의 비서 단계 로그를 확인하세요.</p>`;
     document.getElementById('hsub').textContent = '자료 없음';
