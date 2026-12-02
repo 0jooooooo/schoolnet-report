@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>나라장터 스쿨넷 사업 비서</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* VOICE work: 스쿨넷 담당자가 아침마다 여는 조달 동향 화면, 차분하고 촘촘하게
+   IDEA 스쿨넷 업무 비서와 같은 집안 — 왼쪽은 대화, 오른쪽은 지금 볼 카드 한 장
+   PICTURE 오른쪽 패널: 브리핑(추천 상위 3·어제 대비 변화) / 추천 / 변화 / 5단계 현황판 / 교육청 카드 / 사업 카드 / 일정 / 낙찰 업체 / 주간 요약 초안
+   COLOUR ice ground, ink, hot pink 는 임박·확인 필요만
+   TYPE Space Grotesk(숫자·제목) + Noto Sans KR(본문)
+   LAYOUT 노트북: 대화 380px | 패널 나머지 / 폰: 제목, 패널, 대화 순
+   DATA data/latest.json 하나만 읽는다(노트북의 수집 -> 판단 스크립트가 매일 갱신) */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3d);--ink:light-dark(#06222e,#e3f2f7);--muted:light-dark(#4a6a76,#9dbdc8);--line:light-dark(#bad8e3,#1f4b5c);--soft:light-dark(#eef7fa,#0e3746);--hot:#ff2e7e;--hotsoft:light-dark(#ffe3ee,#4a1229);--ok:light-dark(#0b7a5c,#5fd3ac);--oksoft:light-dark(#e2f5ee,#0f3a30);--bar:light-dark(#06222e,#cfe6ee)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.num,h1,h2{font-family:"Space Grotesk","Noto Sans KR",sans-serif}
+header{padding:20px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600}
+.sub{color:var(--muted);font-size:14px}
+.alert{margin:0 max(4vw,16px) 14px;background:var(--hot);color:#fff;border-radius:10px;padding:9px 14px;font-size:14.5px;font-weight:500}
+.alert[hidden]{display:none}
+main{display:grid;gap:16px;padding:0 max(4vw,16px) 24px;grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px}
+#chat{display:flex;flex-direction:column;order:1;position:sticky;top:12px}
+#panel{order:2;padding:20px 22px;min-height:600px}
+#log{padding:16px;display:flex;flex-direction:column;gap:12px;max-height:460px;min-height:300px;overflow-y:auto}
+.msg{max-width:92%;padding:10px 13px;border-radius:12px;font-size:15px}
+.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.refs{margin-top:6px;font-size:13px;color:var(--muted)}
+.refs b{font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 11px;cursor:pointer;min-height:34px}
+.chip:hover{background:var(--soft)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+input[type=text]{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button.go,.btn{font:inherit;font-size:15px;font-weight:500;border:0;border-radius:10px;padding:10px 16px;background:var(--ink);color:var(--bg);cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,a:focus-visible,[data-p]:focus-visible,[data-o]:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.files{padding:12px 16px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.files .src{flex-basis:100%}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0 0 4px;font-weight:600;text-wrap:balance}
+.lead{color:var(--muted);font-size:14px;margin:0 0 18px}
+.warn{background:var(--hotsoft);border:1px solid var(--hot);border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sec{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.sec.hot{border-color:var(--hot)}
+.sec h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h3 .num{font-size:22px;line-height:1}
+.hot h3 .num{color:var(--hot)}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;justify-content:space-between;gap:10px;padding:8px 6px;border-top:1px solid var(--line);font-size:14px}
+.rows li:first-child{border-top:0}
+.rows .l{display:flex;flex-direction:column}
+.rows .s{font-size:12.5px;color:var(--muted)}
+.rows .r{color:var(--muted);white-space:nowrap;text-align:right}
+[data-p],[data-o]{cursor:pointer;border-radius:6px}
+li[data-p]:hover,li[data-o]:hover,tr[data-p]:hover,.card[data-o]:hover{background:var(--soft)}
+.tag{display:inline-block;font-size:12.5px;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);margin:0 4px 4px 0;white-space:nowrap}
+.tag.hot{background:var(--hotsoft);border-color:var(--hot);color:var(--ink)}
+.tag.ok{background:var(--oksoft);border-color:var(--ok)}
+.dd{font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--ink)}
+.dd.hot{color:var(--hot)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:13px}
+td.n,th.n{white-space:nowrap}
+td.r,th.r{text-align:right}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:0;font-size:14px;margin:0}
+.kv dt{color:var(--muted);padding:7px 0;border-top:1px solid var(--line)}
+.kv dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lane h3{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.lane.hot h3{border-bottom-color:var(--hot)}
+.lane.ok h3{border-bottom-color:var(--ok)}
+.lane h3 .num{font-size:20px}
+.card{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13.5px;background:var(--card)}
+.card b{font-size:15px}
+.card .s{color:var(--muted);font-size:12.5px;display:block}
+.flow{display:flex;gap:6px;align-items:stretch;margin:4px 0 0;flex-wrap:wrap}
+.flow .st{flex:1 1 90px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center}
+.flow .st .num{font-size:26px;display:block;line-height:1.1}
+.flow .st small{color:var(--muted);font-size:12.5px}
+.flow .ar{align-self:center;color:var(--muted)}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:4px 0 12px 8px;font-size:14px}
+.tl li::before{content:"";position:absolute;left:-25px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--ink)}
+.tl li.done::before{background:var(--ok);border-color:var(--ok)}
+.tl li.now::before{background:var(--hot);border-color:var(--hot)}
+.tl li.x::before{background:var(--muted);border-color:var(--muted)}
+.tl .d{font-family:"Space Grotesk",sans-serif;color:var(--muted);font-size:13px;margin-right:6px}
+.barrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:6px 12px;align-items:center;font-size:14px}
+.track{height:16px;background:var(--soft);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--bar)}
+.day{margin-bottom:14px}
+.day h3{font-size:14px;margin:0 0 4px;color:var(--muted);font-weight:500}
+textarea{width:100%;min-height:340px;font:15px/1.6 "Noto Sans KR",sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.star{font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:40px}
+.star.on{background:var(--hotsoft);border-color:var(--hot)}
+.rec{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.rec.hotb{border-color:var(--hot)}
+.rec .sc{font-family:"Space Grotesk",sans-serif;font-size:28px;font-weight:600;line-height:1;text-align:center;padding-top:2px}
+.rec .sc small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:3px}
+.rec b{font-size:15px}
+.rec .s{color:var(--muted);font-size:12.5px;display:block;margin-top:2px}
+.rec .why{margin-top:7px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:13px}
+.mini{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer;min-height:34px;text-decoration:none;display:inline-flex;align-items:center}
+.mini:hover{background:var(--soft)}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+@media(max-width:1100px){.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#chat{position:static;order:2}#panel{order:1;min-height:0}}
+@media(max-width:600px){.grid,.lanes{grid-template-columns:minmax(0,1fr)}#panel{padding:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left;flex:none}.barrow{grid-template-columns:minmax(0,7em) minmax(0,1fr) 4.5em}.rows .r{white-space:normal;font-size:12.5px}.kv{grid-template-columns:6em minmax(0,1fr)}.rec{grid-template-columns:42px minmax(0,1fr);gap:10px}.rec .sc{font-size:23px}}
+@media(prefers-reduced-motion:no-preference){#panel>*{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>나라장터 스쿨넷 사업 비서</h1>
+  <span class="sub" id="hsub">자료 읽는 중…</span>
+</header>
+<p class="alert" id="alert" role="alert" hidden></p>
+<main>
+  <section id="chat" class="box" aria-label="대화">
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form id="f"><input type="text" id="q" placeholder="예: 추천, 뭐가 바뀌었어, 서울 5단계, 무선망" autocomplete="off" aria-label="질문"><button class="go" type="submit">보내기</button></form>
+    <div class="files">
+      <button class="chip" type="button" id="subt">부대용역 숨김</button>
+      <span class="src" id="srcs"></span>
+    </div>
+  </section>
+  <section id="panel" class="box" aria-live="polite"></section>
+</main>
+<script>
+{
+const MONITOR = 'https://0jooooooo.github.io/schoolnet-report/';
+const TODAY = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Seoul'}).format(new Date());
+const SHORT = {'서울특별시교육청':'서울','부산광역시교육청':'부산','대구광역시교육청':'대구','인천광역시교육청':'인천','전남광주통합특별시교육청':'전남광주','대전광역시교육청':'대전','울산광역시교육청':'울산','세종특별자치시교육청':'세종','경기도교육청':'경기','강원특별자치도교육청':'강원','충청북도교육청':'충북','충청남도교육청':'충남','전북특별자치도교육청':'전북','경상북도교육청':'경북','경상남도교육청':'경남','제주특별자치도교육청':'제주','전국(진흥원)':'진흥원'};
+const ALIAS = {'서울':'서울','부산':'부산','대구':'대구','인천':'인천','광주':'전남광주','전남':'전남광주','전라남도':'전남광주','대전':'대전','울산':'울산','세종':'세종','경기':'경기','강원':'강원','충북':'충북','충청북도':'충북','충남':'충남','충청남도':'충남','전북':'전북','전라북도':'전북','경북':'경북','경상북도':'경북','경남':'경남','경상남도':'경남','제주':'제주','진흥원':'진흥원','전국':'진흥원','NIA':'진흥원'};
+const LONG = Object.fromEntries(Object.entries(SHORT).map(([k, v]) => [v, k]));
+const KINDS = ['새 공고', '단계 이동', '변경·재공고·취소', '배정예산 변화', '개찰 지남·낙찰 없음'];
+const s5office = s => { const a = s.split(' ')[0]; return (a === '광주' || a === '전남') ? '전남광주' : a; };
+
+let P = [], PK = {}, ITEMS = {}, S5 = [], OFF = {}, SCH = {}, ASOF = '', RECS = [], RMETA = {}, CH = {base:null, note:'', list:[]}, OK = true, ERRS = [];
+let showSub = false;
+function objs(t){ return t.r.map(r => Object.fromEntries(t.f.map((c, i) => [c, r[i] ?? '']))); }
+function load(raw){
+  ASOF = raw.asof || '';
+  OK = raw.ok !== false; ERRS = raw.errors || [];
+  P = objs(raw.proj).map((o, i) => ({...o, i, of:SHORT[o['시도교육청']] || o['시도교육청']}));
+  PK = Object.fromEntries(P.map(p => [p['사업키'], p]));
+  ITEMS = {}; objs(raw.items).forEach(o => (ITEMS[o['사업키']] ||= []).push(o));
+  S5 = objs(raw.stage5).filter(o => o['시도']).map(o => ({...o, of:s5office(o['시도'])}));
+  OFF = {}; objs(raw.office).forEach(o => OFF[SHORT[o['시도교육청']] || o['시도교육청']] = o);
+  SCH = {}; objs(raw.schools).forEach(o => { if (o['시도'] === '합계') return; const k = (o['시도'] === '광주' || o['시도'] === '전남') ? '전남광주' : o['시도']; if (SCH[k]){ SCH[k] = {...SCH[k], 합계:String(num(SCH[k]['합계']) + num(o['합계'])), 개교예정:String(num(SCH[k]['개교예정']) + num(o['개교예정']))}; } else SCH[k] = o; });
+  RECS = (raw.recs || []).map((r, i) => ({...r, i}));
+  RMETA = raw.recs_meta || {};
+  CH = raw.changes || {base:null, note:'자료 없음', list:[]};
+  document.getElementById('hsub').textContent = `자료 기준 ${ASOF || '시각 없음'} · 오늘 ${TODAY} · 나라장터 공공데이터 수집 결과 · AI 없이 규칙으로 동작`;
+  document.getElementById('srcs').textContent = `자료: 스쿨넷 사업 모니터 ${ASOF} · 사업 ${P.length}건 · 원본 ${Object.values(ITEMS).flat().length}행 · 추천 후보 ${num(RMETA['후보_스쿨넷']) + num(RMETA['후보_넓힌'])}건`;
+  alertBar();
+}
+function ageHours(){ const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/.exec(ASOF); return m ? (Date.now() - Date.parse(`${m[1]}T${m[2]}:00+09:00`)) / 36e5 : Infinity; }
+function alertBar(extra){
+  const el = document.getElementById('alert'), msg = [];
+  if (extra) msg.push(extra);
+  if (!OK) msg.push(`이번 갱신에 문제가 있었습니다: ${ERRS.join(' / ') || '사유 미기록'}`);
+  const h = ageHours();
+  if (h > 24) msg.push(isFinite(h) ? `자료가 ${Math.floor(h / 24)}일 ${Math.floor(h % 24)}시간 전 것입니다(기준 ${ASOF}). 매일 19:30 수집이 돌지 않았을 수 있습니다.` : '자료 기준 시각이 없습니다.');
+  el.hidden = !msg.length; el.textContent = msg.join(' · ');
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = s => Number(String(s ?? '').replace(/[^0-9.\-]/g, '')) || 0;
+const day = s => String(s || '').slice(0, 10);
+const Dt = s => new Date(day(s) + 'T00:00');
+const diff = (a, b) => Math.round((Dt(b) - Dt(a)) / 864e5);
+const WD = '일월화수목금토';
+const md = s => s ? `${Number(s.slice(5,7))}/${Number(s.slice(8,10))}` : '';
+const mdw = s => s ? `${md(s)}(${WD[Dt(s).getDay()]})` : '';
+const hm = s => String(s || '').slice(11, 16);
+const eok = s => s ? `${esc(s)}억` : '-';
+const pct = s => s ? esc(String(s).replace(/%$/, '')) + '%' : '-';
+const ddTxt = d => { const n = diff(TODAY, d); return n < 0 ? `${-n}일 지남` : n === 0 ? '오늘' : `D-${n}`; };
+const ddTag = d => { const n = diff(TODAY, d); return `<span class="dd ${n >= 0 && n <= 3 ? 'hot' : ''}">${ddTxt(d)}</span>`; };
+const link = u => /^https:\/\/www\.g2b\.go\.kr\//.test(u) ? u : '';
+const vis = p => showSub || p['분류'] !== '부대용역';
+const isOpen = p => p['단계'] === '입찰공고' && day(p['입찰마감일']) >= TODAY;
+const opened = p => p['단계'] === '입찰공고' && p['개찰일'] && day(p['개찰일']) < TODAY;
+const asofDay = () => day(ASOF) || TODAY;
+const subNote = () => showSub ? '부대용역 포함' : `부대용역 ${P.filter(p => p['분류'] === '부대용역').length}건 숨김`;
+
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const restore = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+let STARS = restore('g2b-stars');
+let HIDDEN = restore('g2b-hidden-recs');
+const starred = p => STARS.includes(p['사업키']);
+const hidden = r => HIDDEN.includes(r.id);
+const recVis = r => !hidden(r) && (showSub || r['분류'] !== '부대용역');
+const visRecs = () => RECS.filter(recVis);
+const chgVis = () => CH.list.filter(c => showSub || c['분류'] !== '부대용역');
+
+const panel = document.getElementById('panel');
+let redraw = null;
+function show(html, again){ redraw = again || null; panel.innerHTML = html; if (matchMedia('(max-width:900px)').matches) panel.scrollIntoView({behavior:'smooth', block:'start'}); }
+const pRow = (p, right) => `<li data-p="${p.i}" tabindex="0"><span class="l"><span>${starred(p) ? '★ ' : ''}${esc(p['사업명'])}</span><span class="s">${esc(p.of)} · ${esc(p['분류'])} · ${esc(p['단계'])}${p['배정예산'] ? ' · ' + eok(p['배정예산']) : ''}</span></span><span class="r">${right}</span></li>`;
+const none = '<li>없음</li>';
+const stageTag = p => p['단계'] === '낙찰' ? '<span class="tag ok">낙찰</span>' : isOpen(p) ? `<span class="tag hot">입찰 진행 · ${ddTxt(p['입찰마감일'])}</span>` : opened(p) ? '<span class="tag hot">개찰 지남 · 낙찰 기록 없음</span>' : `<span class="tag">${esc(p['단계'])}</span>`;
+
+function upcoming(days){ return P.filter(p => vis(p) && isOpen(p) && diff(TODAY, p['입찰마감일']) <= days).sort((a, b) => a['입찰마감일'].localeCompare(b['입찰마감일'])); }
+function recentNew(days){
+  const end = asofDay(), seen = new Map();
+  Object.values(ITEMS).flat().filter(it => (it['구분'] === '입찰공고' || it['구분'] === '사전규격') && diff(day(it['공고일']), end) >= 0 && diff(day(it['공고일']), end) < days)
+    .sort((a, b) => b['공고일'].localeCompare(a['공고일']))
+    .forEach(it => { const p = PK[it['사업키']]; if (p && vis(p) && !seen.has(p.i)) seen.set(p.i, {p, it}); });
+  return [...seen.values()];
+}
+const kindOf = it => it['구분'] === '사전규격' ? '사전규격' : (it['공고종류'] || '입찰공고');
+function s5count(){ const c = {}; S5.forEach(s => (c[s['단계']] ||= []).push(s)); return c; }
+const LANES = [['사전규격','사전규격',''],['입찰공고','입찰공고','hot'],['낙찰','낙찰','ok'],['5단계 공고 없음','공고 없음','']];
+
+/* ---------- 추천 ---------- */
+const wTxt = w => w > 0 ? `+${w}` : w < 0 ? `${w}` : '±0';
+const srcTag = r => r.src === '스쿨넷' ? '<span class="tag ok">스쿨넷</span>' : '<span class="tag">넓힌 후보</span>';
+function recWhen(r){
+  if (r['단계'] === '입찰공고' && r['입찰마감일']) return `${ddTag(r['입찰마감일'])} <span class="sub" style="font-size:13px">마감 ${mdw(r['입찰마감일'])} ${hm(r['입찰마감일'])}</span>`;
+  if (r['상태'] === '입찰공고 대기') return `<span class="tag">입찰공고 대기</span>${r['의견마감'] ? `<span class="sub" style="font-size:13px">의견 마감 ${mdw(r['의견마감'])} 지남</span>` : ''}`;
+  return `<span class="tag">사전규격</span>${r['의견마감'] ? `${ddTag(r['의견마감'])} <span class="sub" style="font-size:13px">의견 마감 ${mdw(r['의견마감'])} ${hm(r['의견마감'])}</span>` : ''}`;
+}
+function recCard(r){
+  const p = r['사업키'] && PK[r['사업키']], u = link(r['원문링크']);
+  return `<div class="rec ${r.flags.includes('마감 임박') ? 'hotb' : ''}"><div class="sc">${r.score}<small>점</small></div><div>
+    <b>${esc(r['사업명'])}</b>
+    <span class="s">${esc(r.of || '지역 미확인')} · ${esc(r['단계'])} · ${esc(r['업무'])}${r['금액'] ? ` · ${esc(r['금액구분'])} ${eok(r['금액'])}` : ''} · ${esc(r['수요기관'] || r['공고기관'])}</span>
+    <div class="why">${srcTag(r)}${r.reasons.map(x => `<span class="tag ${x.w < 0 ? 'hot' : ''}">${esc(x.t)} ${wTxt(x.w)}</span>`).join('')}</div>
+    <div class="acts">${recWhen(r)}${u ? `<a class="mini" href="${esc(u)}" target="_blank" rel="noopener">원문</a>` : ''}${p ? `<button class="mini" type="button" data-p="${p.i}">사업 카드</button>` : ''}<button class="mini" type="button" data-rd="${r.i}">왜 추천?</button><button class="mini" type="button" data-hide="${r.i}">관심 없음</button></div>
+  </div></div>`;
+}
+let recMore = false;
+const recCut = () => num(RMETA.display_min_score ?? 60), recMax = () => num(RMETA.display_max ?? 30) || 30;
+const mainRecs = () => visRecs().filter(r => r.score >= recCut()).slice(0, recMax());
+function viewRecs(){
+  const V = visRecs(), M = mainRecs(), rest = V.filter(r => !M.includes(r)), nh = RECS.filter(hidden).length;
+  show(`<h2>추천 ${M.length}건${M[0] ? ` · 1위 ${M[0].score}점` : ''}</h2>
+  <p class="lead">아직 끝나지 않은 사업을 내 관심 조건(profile.yaml) 점수로 줄 세움 · ${recCut()}점 이상 최대 ${recMax()}건 · 후보 스쿨넷 ${num(RMETA['후보_스쿨넷'])}건 + 넓힌 후보 ${num(RMETA['후보_넓힌'])}건 · ${subNote()}</p>
+  ${nh ? `<p class="note" style="margin-top:0"><button class="chip" type="button" id="unhide">"관심 없음"으로 숨긴 ${nh}건 다시 보이기</button></p>` : ''}
+  ${M.map(recCard).join('') || `<p>${recCut()}점 이상 추천이 없습니다.</p>`}
+  ${rest.length ? (recMore ? `<h3 style="margin:18px 0 8px;font-size:15px">그 아래 ${rest.length}건 (${num(RMETA.min_score)}점 이상)</h3>${rest.map(recCard).join('')}<p class="note"><button class="chip" type="button" id="recless">접기</button></p>`
+    : `<p class="note"><button class="chip" type="button" id="recmore">더 보기 · 그 아래 ${rest.length}건</button></p>`) : ''}
+  <p class="note">점수는 AI 판단이 아니라 규칙 합계입니다(0–100으로 자름). 칩의 숫자가 항목별 가감점이고, 가중치는 노트북의 profile.yaml에서 고칩니다. 넓힌 후보는 스쿨넷 필터에서 떨어진 공고를 넓은 키워드로 다시 거른 것이라 사업 카드가 없습니다.</p>`, viewRecs);
+}
+function viewRec(r){
+  const p = r['사업키'] && PK[r['사업키']], u = link(r['원문링크']);
+  const kv = [['출처', r.src === '스쿨넷' ? '스쿨넷 필터 통과 사업' : '넓힌 후보(스쿨넷 필터 밖)'],['단계', r['단계']],['지역', r.of || '미확인'],['공고기관', r['공고기관']],['수요기관', r['수요기관']],['업무', r['업무']],[r['금액구분'] || '금액', r['금액'] && r['금액'] + '억'],['공고일', r['공고일']],['입찰마감', r['입찰마감일']],['개찰', r['개찰일']],['의견 마감', r['의견마감']],['공고번호', r['공고번호']],['사전규격번호', r['사전규격번호']]].filter(x => x[1]);
+  const sum = r.reasons.reduce((a, x) => a + x.w, 0);
+  show(`<h2>${esc(r['사업명'])}</h2><p class="lead">추천 ${r.score}점 · ${esc(r.of || '지역 미확인')} · ${esc(r['단계'])}${hidden(r) ? ' · "관심 없음"으로 숨긴 건' : ''}</p>
+  <div class="grid">
+    <div class="sec"><h3>왜 추천했나 <span class="num">${r.score}</span></h3><table><tbody>${r.reasons.map(x => `<tr><td>${esc(x.t)}</td><td class="r n">${wTxt(x.w)}</td></tr>`).join('')}<tr><td><b>합계</b>${sum !== r.score ? ' (0–100으로 자름)' : ''}</td><td class="r n"><b>${sum}</b></td></tr></tbody></table></div>
+    <div class="sec"><h3>공고 정보</h3><dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
+  </div>
+  <div class="bar">${recWhen(r)}${u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">나라장터 원문 열기</a>` : ''}${p ? `<button class="btn line" type="button" data-p="${p.i}">사업 카드</button>` : ''}<button class="btn line" type="button" data-hide="${r.i}">${hidden(r) ? '숨김 풀기' : '관심 없음'}</button></div>
+  ${!u ? `<p class="note">원문 링크가 API에 없습니다. 나라장터에서 ${esc(r['사전규격번호'] || r['공고번호'])}로 검색하세요.</p>` : ''}
+  <p class="note">근거: profile.yaml 가중치 · ${r.src === '스쿨넷' ? '사업별 묶음' : '수집기가 받아 둔 나라장터 원본(입찰공고·사전규격)'}</p>`, () => viewRec(r));
+}
+function findRec(q){
+  const ts = q.toLowerCase().split(/\s+/).filter(t => t.length >= 2 || /\d/.test(t));
+  if (!ts.length) return null;
+  return RECS.find(r => { const s = [r['사업명'], r.of, r['공고번호'], r['사전규격번호'], r['수요기관'], r['공고기관']].join(' ').toLowerCase(); return ts.every(t => s.includes(t)); });
+}
+
+/* ---------- 변화 ---------- */
+function chRow(c){
+  const p = PK[c['사업키']];
+  const left = `<span class="l"><span>${p && starred(p) ? '★ ' : ''}${esc(c['사업명'])}</span><span class="s">${esc(c.of || '지역 미확인')} · ${esc(c['분류'])} · 지금 ${esc(c['단계'])}</span></span>`;
+  return p ? `<li data-p="${p.i}" tabindex="0">${left}<span class="r">${esc(c.detail)}</span></li>` : `<li>${left}<span class="r">${esc(c.detail)}</span></li>`;
+}
+function chCounts(L){ const g = {}; L.forEach(c => (g[c.kind] ||= []).push(c)); return g; }
+function viewChanges(only){
+  if (!CH.base){ show(`<h2>어제 대비 변화</h2><p class="lead">${esc(CH.note || '비교 대상 없음')}</p><p>스냅샷이 하루치 쌓이면 다음 갱신부터 새 공고·단계 이동·변경/재공고/취소·배정예산 변화·개찰 지남을 여기 묶어 보여 드립니다.</p>`); return; }
+  const L = chgVis(), g = chCounts(L), ks = KINDS.filter(k => g[k] && (!only || k === only));
+  show(`<h2>${only ? esc(only) + ' ' + (g[only] || []).length + '건' : `어제 대비 변화 ${L.length}건`}</h2><p class="lead">${esc(CH.base)} 스냅샷과 비교 · 자료 기준 ${esc(ASOF)} · ${subNote()}</p>
+  <div class="kinds">${KINDS.map(k => `<button class="chip ${only === k ? 'on' : ''}" type="button" data-ck="${k}">${k} ${(g[k] || []).length}</button>`).join('')}${only ? '<button class="chip" type="button" data-ck="">전부</button>' : ''}</div>
+  ${ks.map(k => `<div class="sec ${k === '변경·재공고·취소' || k === '개찰 지남·낙찰 없음' ? 'hot' : ''}" style="margin-bottom:14px"><h3>${k} <span class="num">${g[k].length}</span></h3><ul class="rows">${g[k].map(chRow).join('')}</ul></div>`).join('') || '<p>바뀐 것이 없습니다.</p>'}
+  <p class="note">근거: 날짜별 스냅샷(data/history/${esc(CH.base)}.json)과 오늘 사업별 묶음·단계별 원본 비교. 변경·재공고·취소는 어제 없던 입찰공고 원본 행 기준입니다.</p>`, () => viewChanges(only));
+}
+
+function viewBrief(){
+  const U = upcoming(14), N = recentNew(7), C = s5count(), ST = P.filter(starred), X = P.filter(p => vis(p) && opened(p) && diff(p['개찰일'], TODAY) <= 120);
+  const R = visRecs(), L = chgVis(), g = chCounts(L);
+  show(`<h2>${mdw(TODAY)} 브리핑</h2><p class="lead">자료 기준 ${esc(ASOF)} · ${subNote()} · 사업명을 누르면 사업 카드, 지역을 누르면 교육청 카드가 열립니다</p>
+  <div class="sec" style="margin-bottom:14px"><h3>추천 상위 3건 <span class="sub">후보 ${num(RMETA['후보_스쿨넷']) + num(RMETA['후보_넓힌'])}건 중 점수 순</span></h3>
+    ${R.slice(0, 3).map(recCard).join('') || '<p class="sub">추천할 사업이 없습니다.</p>'}
+    <p class="note" style="margin-top:4px"><button class="chip" type="button" data-ask="추천">추천 ${mainRecs().length}건 모두 보기</button></p></div>
+  <div class="sec ${L.length ? 'hot' : ''}" style="margin-bottom:14px"><h3>어제 대비 변화 <span class="num">${CH.base ? L.length : '-'}</span></h3>
+    ${CH.base ? `<div class="kinds">${KINDS.map(k => `<button class="chip" type="button" data-ck="${k}">${k} ${(g[k] || []).length}</button>`).join('')}</div><ul class="rows">${L.slice(0, 6).map(chRow).join('') || '<li>바뀐 것이 없습니다</li>'}</ul>${L.length > 6 ? `<p class="note"><button class="chip" type="button" data-ask="뭐가 바뀌었어">변화 ${L.length}건 모두 보기</button></p>` : ''}<p class="note">비교 기준 ${esc(CH.base)} 스냅샷</p>`
+    : `<p class="sub">${esc(CH.note || '비교 대상 없음')}</p>`}</div>
+  <div class="sec" style="margin-bottom:14px"><h3>5단계 스쿨넷 진행 <span class="sub">${S5.length}개 권역·시도</span></h3>
+    <div class="flow">${LANES.map(([k, lab], j) => `${j === 3 ? '<span class="ar">·</span>' : j ? '<span class="ar">→</span>' : ''}<button class="st chip" type="button" data-ask="5단계 현황판" style="border-radius:10px"><span class="num" ${k === '입찰공고' ? 'style="color:var(--hot)"' : ''}>${(C[k] || []).length}</span><small>${lab}</small></button>`).join('')}</div>
+  </div>
+  <div class="grid">
+    <div class="sec hot"><h3>14일 안에 입찰마감 <span class="num">${U.length}</span></h3><ul class="rows">${U.map(p => pRow(p, `${ddTag(p['입찰마감일'])}<br><span class="s">${mdw(p['입찰마감일'])} ${hm(p['입찰마감일'])}</span>`)).join('') || none}</ul></div>
+    <div class="sec"><h3>최근 7일 새 공고 <span class="num">${N.length}</span></h3><ul class="rows">${N.map(({p, it}) => pRow(p, `<span class="tag ${/취소|재공고|변경/.test(kindOf(it)) ? 'hot' : ''}">${esc(kindOf(it))}</span><br><span class="s">${md(it['공고일'])} ${hm(it['공고일'])}</span>`)).join('') || none}</ul></div>
+    <div class="sec ${X.length ? 'hot' : ''}"><h3>개찰 지났는데 낙찰 기록 없음(120일 안) <span class="num">${X.length}</span></h3><ul class="rows">${X.sort((a, b) => b['개찰일'].localeCompare(a['개찰일'])).slice(0, 8).map(p => pRow(p, `개찰 ${md(p['개찰일'])}<br><span class="s">${diff(p['개찰일'], TODAY)}일째</span>`)).join('') || none}</ul><p class="note"><button class="chip" type="button" data-ask="개찰 지난 사업">오래된 건까지 모두 보기</button></p></div>
+    <div class="sec"><h3>관심 사업 ★ <span class="num">${ST.length}</span></h3><ul class="rows">${ST.map(p => pRow(p, stageTag(p))).join('') || '<li>사업 카드에서 ★를 누르면 여기 모입니다</li>'}</ul></div>
+  </div>
+  <p class="note">근거: 스쿨넷 사업 모니터 ${esc(ASOF)} 수집분 — 사업별 묶음 ${P.length}건, 단계별 원본 행, 5단계 표, 추천 점수(profile.yaml), 날짜별 스냅샷. 개찰 지남은 낙찰 API에 아직 결과가 없다는 뜻이며 유찰·협상 중일 수 있습니다.</p>`, viewBrief);
+}
+
+function viewStage5(){
+  const C = s5count();
+  show(`<h2>5단계 낙찰 ${(C['낙찰'] || []).length}곳 · 입찰 진행 ${(C['입찰공고'] || []).length}곳</h2><p class="lead">사전규격 → 입찰공고 → 낙찰 · 광주·전남과 서울은 권역별 · 카드를 누르면 교육청 카드</p>
+  <div class="lanes">${LANES.map(([k, lab, cls]) => `<div class="lane ${cls}"><h3>${lab} <span class="num">${(C[k] || []).length}</span></h3>${(C[k] || []).sort((a, b) => (b['공고일'] || '').localeCompare(a['공고일'] || '')).map(s => `<div class="card" data-o="${esc(s.of)}" tabindex="0"><b>${esc(s['시도'])}</b>
+    ${k === '낙찰' ? `<span class="s">${esc(s['낙찰업체'])}</span><span class="s">${eok(s['낙찰금액'])} · 예산대비 ${pct(s['예산대비'])}</span>${s['계약기간'] ? `<span class="s">${esc(s['계약기간'])}</span>` : ''}`
+    : k === '5단계 공고 없음' ? `<span class="s">${s['자체사업'] ? '자체사업: ' + esc(s['자체사업']) : '본사업 없음'}</span>`
+    : `<span class="s">배정예산 ${eok(s['배정예산'])}</span><span class="s">공고 ${md(s['공고일'])}${k === '입찰공고' && s['입찰마감일'] ? ` · 마감 ${md(s['입찰마감일'])} ${day(s['입찰마감일']) >= TODAY ? '(' + ddTxt(s['입찰마감일']) + ')' : '<span style="color:var(--hot)">(지남)</span>'}` : ''}</span>`}
+    </div>`).join('') || '<p class="sub">없음</p>'}</div>`).join('')}</div>
+  ${Object.keys(C).filter(k => !LANES.some(l => l[0] === k)).map(k => `<p class="note">그 밖 단계 "${esc(k)}": ${C[k].map(s => esc(s['시도'])).join(', ')}</p>`).join('')}
+  <p class="note">근거: 5단계 표(${S5.length}행). 입찰공고 줄의 마감 지남은 개찰 뒤 낙찰 결과가 아직 수집되지 않은 상태입니다.</p>`, viewStage5);
+}
+
+function viewOffice(k){
+  const o = OFF[k], sc = SCH[k], s5 = S5.filter(s => s.of === k);
+  const all = P.filter(p => p.of === k), list = all.filter(vis).sort((a, b) => b['공고일'].localeCompare(a['공고일'])), sub = all.filter(p => p['분류'] === '부대용역').length;
+  const open = list.filter(isOpen);
+  show(`<h2>${esc(LONG[k] || k)}</h2><p class="lead">${list.length ? `사업 ${list.length}건` : '수집된 사업 없음'}${sub && !showSub ? ` · 부대용역 ${sub}건 숨김` : ''}${open.length ? ` · 지금 입찰 진행 ${open.length}건` : ''}</p>
+  <div>${sc ? `<span class="tag">학교 ${esc(sc['합계'])}곳</span>${num(sc['개교예정']) ? `<span class="tag">개교 예정 ${esc(sc['개교예정'])}</span>` : ''}` : ''}${o ? `<span class="tag">배정예산 합계 ${eok(o['배정예산합계'])}</span><span class="tag">낙찰률 평균 ${pct(o['낙찰률평균'])}</span>` : ''}</div>
+  ${s5.length ? `<div class="grid" style="margin-top:14px">${s5.map(s => `<div class="sec ${s['단계'] === '입찰공고' ? 'hot' : ''}"><h3>5단계 · ${esc(s['시도'])} <span class="tag ${s['단계'] === '낙찰' ? 'ok' : s['단계'] === '입찰공고' ? 'hot' : ''}">${esc(s['단계'])}</span></h3>
+    ${s['사업명'] ? `<dl class="kv"><dt>사업</dt><dd>${esc(s['사업명'])}</dd><dt>배정예산</dt><dd>${eok(s['배정예산'])}</dd>${s['낙찰업체'] ? `<dt>낙찰</dt><dd>${esc(s['낙찰업체'])} · ${eok(s['낙찰금액'])}</dd>` : ''}${s['입찰마감일'] && s['단계'] === '입찰공고' ? `<dt>입찰마감</dt><dd>${mdw(s['입찰마감일'])} ${hm(s['입찰마감일'])} · ${ddTxt(s['입찰마감일'])}</dd>` : ''}${s['학교당배정예산'] ? `<dt>학교당(참고)</dt><dd>${esc(s['학교당배정예산'])}만 원</dd>` : ''}</dl>${s['이력'] ? `<p class="note">${esc(s['이력'])}</p>` : ''}` : `<p class="sub">${s['자체사업'] ? '자체사업: ' + esc(s['자체사업']) : '본사업 없음'}</p>`}</div>`).join('')}</div>` : ''}
+  <div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>사업명</th><th>단계</th><th class="n">공고</th><th class="r">배정예산</th><th>낙찰</th></tr></thead><tbody>${list.slice(0, 60).map(p => `<tr data-p="${p.i}" tabindex="0"><td data-l="사업명">${starred(p) ? '★ ' : ''}${esc(p['사업명'])}${p['분류'] === '부대용역' ? ' <span class="tag">부대용역</span>' : ''}</td><td data-l="단계">${stageTag(p)}</td><td class="n" data-l="공고">${day(p['공고일'])}</td><td class="n r" data-l="배정예산">${eok(p['배정예산'])}</td><td data-l="낙찰">${esc(p['낙찰업체'] || '-')}</td></tr>`).join('') || '<tr><td colspan="5">없음</td></tr>'}</tbody></table></div>
+  ${list.length > 60 ? `<p class="note">최근 60건만 보입니다. 사업명 단어로 물어보면 좁혀집니다.</p>` : ''}
+  <p class="note">근거: 시도교육청별 요약, 교육청별 학교 수(NEIS), 5단계 표, 사업별 묶음</p>`, () => viewOffice(k));
+}
+
+function timeline(p){
+  const its = (ITEMS[p['사업키']] || []).slice().sort((a, b) => (a['공고일'] || '').localeCompare(b['공고일'] || '') || (a['구분'] === '낙찰') - (b['구분'] === '낙찰'));
+  const steps = its.map(it => {
+    if (it['구분'] === '낙찰') return {d:p['개찰일'] || it['공고일'], cls:'done', t:`<b>낙찰</b> ${esc(it['낙찰업체'])}${p['낙찰금액'] ? ' · ' + eok(p['낙찰금액']) : ''}`};
+    if (it['구분'] === '사전규격') return {d:it['공고일'], cls:'done', t:`<b>사전규격</b> ${esc(it['공고번호'])} · ${eok(it['배정예산'])}`};
+    const k = it['공고종류'] || '입찰공고';
+    return {d:it['공고일'], cls:/취소/.test(k) ? 'x' : 'done', t:`<b>입찰공고</b> <span class="tag ${/취소|재공고|변경/.test(k) ? 'hot' : ''}">${esc(k)}</span> ${esc(it['공고번호'])}-${esc(it['차수'])} · ${eok(it['배정예산'])}`};
+  });
+  if (isOpen(p)) steps.push({d:p['입찰마감일'], cls:'now', t:`<b>입찰마감</b> ${ddTxt(p['입찰마감일'])}, 개찰 ${md(p['개찰일'])} ${hm(p['개찰일'])}`});
+  else if (opened(p)) steps.push({d:p['개찰일'], cls:'now', t:'<b>개찰 지남</b> 낙찰 결과 아직 없음'});
+  return steps;
+}
+function viewProj(p){
+  const u = link(p['원문링크']), tl = timeline(p), r = RECS.find(x => x['사업키'] === p['사업키']);
+  const kv = [['시도교육청', p['시도교육청'] + (p['권역'] ? ' · ' + p['권역'] : '')],['수요기관', p['수요기관']],['배정예산', p['배정예산'] && p['배정예산'] + '억'],['추정가격', p['추정가격'] && p['추정가격'] + '억'],['낙찰업체', p['낙찰업체']],['낙찰금액', p['낙찰금액'] && p['낙찰금액'] + '억'],['낙찰률', p['낙찰률'] && String(p['낙찰률']).replace(/%$/, '') + '%'],['예산대비', p['예산대비'] && String(p['예산대비']).replace(/%$/, '') + '%'],['참가업체', p['참가업체수'] && p['참가업체수'] + '곳'],['계약방법', p['계약방법']],['낙찰방법', p['낙찰방법']],['입찰마감', p['입찰마감일']],['개찰', p['개찰일']],['공고번호', p['공고번호']],['사전규격번호', p['사전규격번호']],['주석', p['주석']]].filter(x => x[1]);
+  show(`<h2>${esc(p['사업명'])}</h2><p class="lead">${esc(p['분류'])} · ${esc(p['업무'])} · 공고 ${esc(p['공고일'])}</p>
+  <div>${stageTag(p)}<span class="tag" data-o="${esc(p.of)}" tabindex="0" style="cursor:pointer">${esc(p.of)} 교육청 카드 →</span>${r ? `<span class="tag ok" data-rd="${r.i}" tabindex="0" style="cursor:pointer">추천 ${r.score}점 · 이유 보기</span>` : ''}</div>
+  <div class="grid" style="margin-top:14px">
+    <div class="sec"><h3>진행 이력</h3><ul class="tl">${tl.map(s => `<li class="${s.cls}"><span class="d">${md(s.d)} ${hm(s.d)}</span>${s.t}</li>`).join('') || '<li>원본 행 없음</li>'}</ul></div>
+    <div class="sec"><h3>사업 정보</h3><dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
+  </div>
+  <div class="bar"><button class="star ${starred(p) ? 'on' : ''}" type="button" data-star="${p.i}">${starred(p) ? '★ 관심 사업' : '☆ 관심 사업에 넣기'}</button>${u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">나라장터 원문 열기</a>` : ''}<button class="btn line" type="button" data-share="${p.i}">공유 문안 복사</button></div>
+  <p class="note">근거: 사업별 묶음 1행, 단계별 원본 ${(ITEMS[p['사업키']] || []).length}행 (사업키 ${esc(p['사업키'])})</p>`, () => viewProj(p));
+}
+function shareText(p){
+  return `[${p.of}] ${p['사업명']}\n- 단계: ${p['단계']}${isOpen(p) ? ` (입찰마감 ${p['입찰마감일']}, ${ddTxt(p['입찰마감일'])})` : ''}\n- 배정예산 ${p['배정예산'] || '-'}억 / 추정가격 ${p['추정가격'] || '-'}억${p['낙찰업체'] ? `\n- 낙찰: ${p['낙찰업체']} ${p['낙찰금액']}억 (낙찰률 ${p['낙찰률'] || '-'}%)` : ''}\n- 계약·낙찰 방법: ${p['계약방법'] || '-'} / ${p['낙찰방법'] || '-'}\n- 공고번호 ${p['공고번호']}${link(p['원문링크']) ? '\n- ' + p['원문링크'] : ''}`;
+}
+
+function viewCal(){
+  const U = P.filter(p => vis(p) && isOpen(p)), g = {};
+  U.forEach(p => { (g[day(p['입찰마감일'])] ||= []).push(['입찰마감', p]); if (p['개찰일'] && day(p['개찰일']) !== day(p['입찰마감일'])) (g[day(p['개찰일'])] ||= []).push(['개찰', p]); });
+  const ds = Object.keys(g).sort();
+  show(`<h2>앞으로 마감 ${U.length}건 · 가장 가까운 ${ds[0] ? mdw(ds[0]) : '-'}</h2><p class="lead">오늘(${md(TODAY)}) 이후 입찰마감·개찰 · ${subNote()}</p>
+  ${ds.map(d => `<div class="day"><h3>${mdw(d)} · ${ddTxt(d)}</h3><ul class="rows">${g[d].map(([k, p]) => pRow(p, `<span class="tag ${diff(TODAY, d) <= 3 ? 'hot' : ''}">${k}</span> ${k === '입찰마감' ? hm(p['입찰마감일']) : hm(p['개찰일'])}`)).join('')}</ul></div>`).join('') || '<p>남은 마감이 없습니다.</p>'}
+  <p class="note">근거: 사업별 묶음의 입찰마감일·개찰일 열. 입찰마감 당일 개찰은 마감 줄에 함께 둡니다.</p>`, viewCal);
+}
+function viewOpened(){
+  const X = P.filter(p => vis(p) && opened(p)).sort((a, b) => b['개찰일'].localeCompare(a['개찰일']));
+  show(`<h2>개찰 지났는데 낙찰 기록 없는 사업 ${X.length}건</h2><p class="lead">최근 개찰 순 · ${subNote()}</p><ul class="rows">${X.map(p => pRow(p, `개찰 ${day(p['개찰일'])}<br><span class="s">${diff(p['개찰일'], TODAY)}일째</span>`)).join('') || none}</ul>
+  <p class="note">협상에 의한 계약은 개찰 뒤 협상이 길어 낙찰 등록이 늦게 나옵니다. 유찰·재공고 여부는 원문에서 확인하세요.</p>`, viewOpened);
+}
+
+function viewWinners(){
+  const W = {};
+  P.filter(p => p['분류'] === '본사업' && p['단계'] === '낙찰' && p['낙찰업체']).forEach(p => { const w = W[p['낙찰업체']] ||= {n:0, amt:0, ofs:new Set(), ps:[]}; w.n++; w.amt += num(p['낙찰금액']); w.ofs.add(p.of); w.ps.push(p); });
+  const rows = Object.entries(W).sort((a, b) => b[1].amt - a[1].amt), max = Math.max(...rows.map(r => r[1].amt), 1), tot = rows.reduce((a, r) => a + r[1].amt, 0);
+  show(`<h2>본사업 낙찰 금액 1위 ${esc(rows[0]?.[0] || '-')} (${rows[0] && tot ? (rows[0][1].amt / tot * 100).toFixed(0) : 0}%)</h2><p class="lead">본사업 낙찰 ${rows.reduce((a, r) => a + r[1].n, 0)}건 · 합계 ${tot.toLocaleString('ko-KR', {maximumFractionDigits:1})}억 · 부대용역 제외</p>
+  ${rows.slice(0, 15).map(([n, w]) => `<div class="barrow" style="margin-bottom:8px"><span>${esc(n)}<br><span class="sub">${w.n}건 · ${[...w.ofs].map(esc).join('·')}</span></span><div class="track"><i style="width:${w.amt / max * 100}%"></i></div><span class="num" style="text-align:right">${w.amt.toLocaleString('ko-KR', {maximumFractionDigits:1})}억</span></div>`).join('')}
+  ${rows.length > 15 ? `<p class="note">그 밖 ${rows.length - 15}개 업체</p>` : ''}
+  <p class="note">근거: 사업별 묶음 중 분류 본사업·단계 낙찰 행의 낙찰업체·낙찰금액. 업체 이름으로 물어보면 그 업체 사업만 볼 수 있습니다.</p>`, viewWinners);
+}
+
+function search(q){
+  const ts = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return P.filter(p => { const s = [p['사업명'], p['시도교육청'], p.of, p['수요기관'], p['낙찰업체'], p['공고번호'], p['사전규격번호'], p['분류'], p['단계']].join(' ').toLowerCase(); return ts.every(t => s.includes(t)); }).sort((a, b) => (a['분류'] === '부대용역') - (b['분류'] === '부대용역') || b['공고일'].localeCompare(a['공고일']));
+}
+function viewSearch(q, R){
+  const V = R.filter(vis), hid = R.length - V.length;
+  show(`<h2>"${esc(q)}" ${V.length}건</h2><p class="lead">사업명·기관·업체·공고번호에서 찾음 · 최신 공고 순${hid ? ` · 부대용역 ${hid}건 숨김` : ''}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>사업명</th><th>지역</th><th>단계</th><th class="n">공고</th><th class="r">배정예산</th></tr></thead><tbody>${V.slice(0, 80).map(p => `<tr data-p="${p.i}" tabindex="0"><td data-l="사업명">${starred(p) ? '★ ' : ''}${esc(p['사업명'])}</td><td data-l="지역">${esc(p.of)}</td><td data-l="단계">${stageTag(p)}</td><td class="n" data-l="공고">${day(p['공고일'])}</td><td class="n r" data-l="배정예산">${eok(p['배정예산'])}</td></tr>`).join('') || '<tr><td colspan="5">없음</td></tr>'}</tbody></table></div>
+  ${V.length > 80 ? '<p class="note">앞 80건만 보입니다. 단어를 더 넣으면 좁혀집니다.</p>' : ''}`, () => viewSearch(q, R));
+}
+
+function weekText(){
+  const end = asofDay(), s0 = new Date(Dt(end) - 6 * 864e5), st = `${s0.getFullYear()}-${String(s0.getMonth() + 1).padStart(2, '0')}-${String(s0.getDate()).padStart(2, '0')}`;
+  const N = recentNew(7), C = s5count(), U = upcoming(7), X = P.filter(p => p['분류'] === '본사업' && opened(p));
+  const won = P.filter(p => vis(p) && p['단계'] === '낙찰' && p['개찰일'] && day(p['개찰일']) >= st && day(p['개찰일']) <= end);
+  return `[스쿨넷 조달 동향] ${md(st)}~${md(end)} (자료 ${ASOF})\n\n새 공고 ${N.length}건\n${N.map(({p, it}) => `- ${md(it['공고일'])} [${p.of}] ${p['사업명']} — ${kindOf(it)}, 배정예산 ${p['배정예산'] || '-'}억${p['입찰마감일'] && it['구분'] !== '사전규격' ? `, 마감 ${md(p['입찰마감일'])}` : ''}`).join('\n') || '- 없음'}\n\n개찰일 기준 낙찰 ${won.length}건\n${won.map(p => `- [${p.of}] ${p['사업명']} — ${p['낙찰업체']} ${p['낙찰금액']}억`).join('\n') || '- 없음'}\n\n오늘부터 7일 안 입찰마감\n${U.map(p => `- ${md(p['입찰마감일'])} [${p.of}] ${p['사업명']} (${p['배정예산'] || '-'}억)`).join('\n') || '- 없음'}\n\n5단계 스쿨넷\n- 낙찰 ${(C['낙찰'] || []).length}곳: ${(C['낙찰'] || []).map(s => `${s['시도']}(${String(s['낙찰업체']).replace(/주식회사 ?|\(주\) ?/g, '')})`).join(', ')}\n- 입찰공고 ${(C['입찰공고'] || []).length}곳: ${(C['입찰공고'] || []).map(s => s['시도']).join(', ')}\n- 사전규격 ${(C['사전규격'] || []).length}곳: ${(C['사전규격'] || []).map(s => s['시도']).join(', ')}\n- 공고 없음 ${(C['5단계 공고 없음'] || []).length}곳: ${(C['5단계 공고 없음'] || []).map(s => s['시도']).join(', ')}\n\n개찰 지났는데 낙찰 기록 없는 본사업 ${X.length}건\n${X.map(p => `- [${p.of}] ${p['사업명']} (개찰 ${md(p['개찰일'])})`).join('\n') || '- 없음'}`;
+}
+function viewWeek(){
+  show(`<h2>주간 동향 초안</h2><p class="lead">보고·공유용 · 숫자는 수집 자료에서 그대로 셌고 평가는 넣지 않았습니다 · ${subNote()}</p>
+  <textarea id="dr" aria-label="주간 동향 초안">${esc(weekText())}</textarea>
+  <div class="bar"><button class="btn" type="button" id="cp">복사</button><a class="btn line" href="${MONITOR}" target="_blank" rel="noopener">모니터 페이지의 주간 브리핑</a></div>`, viewWeek);
+}
+
+const log = document.getElementById('log');
+function say(who, html, refs){ const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html + (refs ? `<div class="refs"><b>근거</b> ${refs}</div>` : ''); log.appendChild(d); log.scrollTop = log.scrollHeight; }
+function findOffice(t){ const c = t.replace(/\s/g, ''); const k = Object.keys(ALIAS).sort((a, b) => b.length - a.length).find(a => c.includes(a)); return k ? ALIAS[k] : null; }
+const pName = p => `${esc(p.of)} ${esc(p['사업명'])}`;
+const rName = r => `${esc(r.of || '')} ${esc(r['사업명'])}`.trim();
+const rWhy = r => r.reasons.filter(x => x.w).map(x => `${esc(x.t)} ${wTxt(x.w)}`).join(', ');
+
+function explainRec(r){ viewRec(r); say('bot', `${rName(r)} — ${r.score}점이에요. ${rWhy(r)}.${r.flags.includes('마감 임박') ? ' 마감이 3일 안이라 조금 뺐어요.' : ''}`, `profile.yaml 가중치, ${r.src === '스쿨넷' ? '사업별 묶음' : '나라장터 원본(넓힌 후보)'}`); }
+function answer(t){
+  const no = t.match(/R\d{2}B[A-Z]\d{6,}/i);
+  if (no){ const N = no[0].toUpperCase(), p = P.find(x => x['공고번호'] === N || x['사전규격번호'] === N); if (p){ viewProj(p); return say('bot', `${pName(p)} — ${esc(p['단계'])} 단계예요.`, '사업별 묶음'); } const r = RECS.find(x => x['공고번호'] === N || x['사전규격번호'] === N); if (r) return explainRec(r); }
+  if (/부대용역/.test(t) && /보여|포함|켜/.test(t)) return setSub(true);
+  if (/부대용역/.test(t) && /숨|빼|끄/.test(t)) return setSub(false);
+  if (/추천/.test(t) && /왜|이유|근거|점수/.test(t)){
+    const q = t.replace(/왜|추천|이유|근거|점수|했어|한\s*거|됐어|했니|이야|인지|알려줘|보여줘|[?？.!]/g, ' ').replace(/(은|는|이|가|을|를)(\s|$)/g, ' ').trim();
+    const r = findRec(q) || (!q && visRecs()[0]);
+    if (r) return explainRec(r);
+    return say('bot', q ? `"${esc(q)}"에 맞는 추천을 찾지 못했어요. 추천 목록에 있는 사업명 단어(예: ${esc((visRecs()[0] || {})['사업명']?.split(/\s+/)[1] || '스쿨넷')})로 물어봐 주세요.` : '어떤 사업인지 사업명 단어를 함께 말해 주세요. 예: "스쿨넷 왜 추천했어"');
+  }
+  if (/숨긴\s*추천|관심\s*없음.*(다시|보여|풀)/.test(t)){ HIDDEN = []; store('g2b-hidden-recs', HIDDEN); viewRecs(); return say('bot', '"관심 없음"으로 숨긴 추천을 모두 다시 보이게 했어요.'); }
+  if (/추천/.test(t)){ viewRecs(); const V = mainRecs(); return say('bot', V.length ? `추천 ${V.length}건이에요. 1위는 ${rName(V[0])}(${V[0].score}점: ${rWhy(V[0])})입니다.` : '지금 추천할 사업이 없어요.', `profile.yaml 점수 · 후보 스쿨넷 ${num(RMETA['후보_스쿨넷'])} + 넓힌 ${num(RMETA['후보_넓힌'])}건`); }
+  if (/새로\s*(나온|올라온|뜬|들어온)|신규|새\s*공고|새로운/.test(t)){
+    if (!CH.base){ viewBrief(); return say('bot', `어제 스냅샷이 아직 없어 하루 비교를 못 했어요(${esc(CH.note)}). 대신 최근 7일 새 공고 ${recentNew(7).length}건을 브리핑에 보여 드려요.`, '단계별 원본 공고일'); }
+    viewChanges('새 공고'); const n = chgVis().filter(c => c.kind === '새 공고');
+    return say('bot', n.length ? `${esc(CH.base)} 대비 새 공고 ${n.length}건이에요. ${n.slice(0, 3).map(c => `${esc(c.of)} ${esc(c['사업명'])}`).join(', ')}${n.length > 3 ? ' 등' : ''}.` : `${esc(CH.base)} 대비 새로 나온 스쿨넷 사업은 없어요.`, `${esc(CH.base)} 스냅샷 비교`);
+  }
+  if (/바뀌|바뀐|변화|달라|변동/.test(t)){
+    viewChanges(); if (!CH.base) return say('bot', `아직 비교할 어제 스냅샷이 없어요(${esc(CH.note)}).`);
+    const g = chCounts(chgVis()), L = chgVis();
+    return say('bot', L.length ? `${esc(CH.base)} 대비 ${L.length}건 바뀌었어요: ${KINDS.filter(k => g[k]).map(k => `${k} ${g[k].length}`).join(', ')}.` : `${esc(CH.base)} 대비 바뀐 것이 없어요.`, `${esc(CH.base)} 스냅샷 비교`);
+  }
+  const o = findOffice(t);
+  if (/주간|요약|보고|동향/.test(t)){ viewWeek(); return say('bot', `최근 7일 새 공고 ${recentNew(7).length}건을 넣어 주간 동향 초안을 썼어요.`, '사업별 묶음, 단계별 원본, 5단계 표'); }
+  if (/브리핑|오늘|아침/.test(t)){ viewBrief(); const U = upcoming(14), R = visRecs(); return say('bot', `14일 안에 입찰마감 ${U.length}건${U[0] ? `, 가장 가까운 건 ${pName(U[0])}(${ddTxt(U[0]['입찰마감일'])})` : ''}이에요. 최근 7일 새 공고는 ${recentNew(7).length}건${CH.base ? `, 어제 대비 변화 ${chgVis().length}건` : ''}입니다.${R[0] ? ` 추천 1위는 ${rName(R[0])}(${R[0].score}점).` : ''}`, `모니터 수집 ${esc(ASOF)}`); }
+  if (/관심|★|별표/.test(t)){ viewBrief(); return say('bot', STARS.length ? `관심 사업 ${STARS.length}건을 브리핑 아래에 모아 두었어요.` : '아직 관심 사업이 없어요. 사업 카드에서 ☆를 누르면 담깁니다.'); }
+  if (/개찰.*(지난|지남|넘)|낙찰.*(없|안)/.test(t)){ viewOpened(); const X = P.filter(p => vis(p) && opened(p)); return say('bot', `개찰일이 지났는데 낙찰 결과가 아직 없는 사업이 ${X.length}건이에요.`, '사업별 묶음 개찰일·단계 열'); }
+  if (!o && /5단계|현황판|단계/.test(t)){ viewStage5(); const C = s5count(); return say('bot', `5단계는 낙찰 ${(C['낙찰'] || []).length}곳, 입찰공고 ${(C['입찰공고'] || []).length}곳, 사전규격 ${(C['사전규격'] || []).length}곳, 공고 없음 ${(C['5단계 공고 없음'] || []).length}곳이에요.`, '5단계 표'); }
+  if (!o && /마감|개찰|일정|달력|언제/.test(t)){ viewCal(); const U = upcoming(999); return say('bot', `앞으로 입찰마감이 남은 사업은 ${U.length}건이에요${U[0] ? `. 가장 가까운 건 ${mdw(U[0]['입찰마감일'])} ${pName(U[0])}입니다` : ''}.`, '사업별 묶음 입찰마감일·개찰일 열'); }
+  if (!o && /낙찰\s*업체|업체|누가|수주|따간|점유/.test(t)){ viewWinners(); return say('bot', '본사업 낙찰을 업체별 금액으로 묶었어요. 업체 이름을 말하면 그 업체 사업만 찾아 드려요.', '사업별 묶음 낙찰업체·낙찰금액 열'); }
+  if (o && (OFF[o] || SCH[o] || S5.some(s => s.of === o))){
+    const rest = t.replace(/\s/g, '').replace(new RegExp(Object.keys(ALIAS).filter(a => ALIAS[a] === o).join('|'), 'g'), '').replace(/교육청|사업|보여줘|알려줘|어때|현황|카드|5단계|좀|의/g, '');
+    if (rest.length >= 2){ const R = search(rest).filter(p => p.of === o); if (R.length){ viewSearch(`${o} ${rest}`, R); return say('bot', `${esc(LONG[o] || o)}에서 "${esc(rest)}" 검색 결과 ${R.filter(vis).length}건이에요.`, '사업별 묶음'); } }
+    viewOffice(o); const s5 = S5.filter(s => s.of === o), op = P.filter(p => p.of === o && vis(p) && isOpen(p));
+    return say('bot', `${esc(LONG[o] || o)}: 5단계 ${s5.map(s => `${esc(s['시도'])} ${esc(s['단계'])}`).join(', ') || '자료 없음'}${op.length ? `, 지금 입찰 진행 ${op.length}건` : ''}.`, '시도교육청 요약, 5단계 표, NEIS 학교 수');
+  }
+  const q = t.replace(/(사업|공고)?\s*(찾아줘|찾아|보여줘|알려줘|검색|있어\??|좀)/g, ' ').trim();
+  const R = q ? search(q) : [];
+  if (R.length){ viewSearch(q, R); const V = R.filter(vis); return say('bot', V.length ? `"${esc(q)}" 검색 결과 ${V.length}건이에요. 가장 최근은 ${pName(V[0])}(${day(V[0]['공고일'])})입니다.` : `"${esc(q)}" 검색 결과는 부대용역에만 ${R.length}건 있어요. "부대용역 보여줘"라고 하면 보입니다.`, '사업별 묶음'); }
+  const rr = q && findRec(q);
+  if (rr) return explainRec(rr);
+  say('bot', '자료에서 찾지 못했어요. "추천", "뭐가 바뀌었어", "새로 나온 거", 지역(예: 서울, 경기), "5단계 현황판", "마감 일정", "낙찰 업체", "개찰 지난 사업", "주간 요약", 또는 사업명 단어(예: 무선망)로 물어봐 주세요.');
+}
+function setSub(v){ showSub = v; const b = document.getElementById('subt'); b.textContent = v ? '부대용역 보임' : '부대용역 숨김'; b.classList.toggle('on', v); viewBrief(); say('bot', v ? '감리·설계·기술지도 같은 부대용역도 함께 보여 드릴게요.' : '부대용역은 숨기고 본사업만 보여 드릴게요.'); }
+
+const examples = ['오늘 브리핑', '추천', '뭐가 바뀌었어', '새로 나온 거', '5단계 현황판', '마감 일정', '낙찰 업체', '서울', '경기 무선', '개찰 지난 사업', '주간 요약 초안'];
+document.getElementById('chips').innerHTML = examples.map(e => `<button class="chip" type="button" data-ask="${e}">${e}</button>`).join('');
+function ask(t){ t = t.trim(); if (!t) return; say('me', esc(t)); answer(t); }
+document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); const q = document.getElementById('q'); ask(q.value); q.value = ''; });
+function copy(text, btn){ navigator.clipboard?.writeText(text).then(() => { btn.textContent = '복사됨'; }, () => { btn.textContent = '복사 실패 · 직접 선택해 복사하세요'; }); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-ask]'), pp = e.target.closest('[data-p]'), oo = e.target.closest('[data-o]'), stb = e.target.closest('[data-star]'), sh = e.target.closest('[data-share]');
+  const hd = e.target.closest('[data-hide]'), rd = e.target.closest('[data-rd]'), ck = e.target.closest('[data-ck]');
+  if (a) return ask(a.dataset.ask);
+  if (hd){ const r = RECS[+hd.dataset.hide]; HIDDEN = hidden(r) ? HIDDEN.filter(x => x !== r.id) : [...HIDDEN, r.id]; store('g2b-hidden-recs', HIDDEN); say('bot', hidden(r) ? `${rName(r)}은 관심 없음으로 숨겼어요. "숨긴 추천 다시 보여줘"로 되돌릴 수 있어요.` : `${rName(r)} 숨김을 풀었어요.`); return redraw ? redraw() : viewRecs(); }
+  if (rd){ const r = RECS[+rd.dataset.rd]; say('me', `${esc(r['사업명'])} 왜 추천했어`); return explainRec(r); }
+  if (ck){ const k = ck.dataset.ck; say('me', k ? `${esc(k)} 변화` : '변화 전부'); viewChanges(k || undefined); return; }
+  if (e.target.id === 'recmore' || e.target.id === 'recless'){ recMore = e.target.id === 'recmore'; return viewRecs(); }
+  if (e.target.id === 'unhide'){ HIDDEN = []; store('g2b-hidden-recs', HIDDEN); viewRecs(); return say('bot', '숨긴 추천을 모두 다시 보이게 했어요.'); }
+  if (stb){ const p = P[+stb.dataset.star], k = p['사업키']; STARS = starred(p) ? STARS.filter(x => x !== k) : [...STARS, k]; store('g2b-stars', STARS); viewProj(p); return say('bot', starred(p) ? `${pName(p)}을 관심 사업에 넣었어요.` : '관심 사업에서 뺐어요.'); }
+  if (sh){ return copy(shareText(P[+sh.dataset.share]), sh); }
+  if (e.target.id === 'cp') return copy(document.getElementById('dr').value, e.target);
+  if (e.target.id === 'subt') return setSub(!showSub);
+  if (oo){ const o = oo.dataset.o; say('me', `${esc(o)} 교육청 카드`); viewOffice(o); return; }
+  if (pp){ const p = P[+pp.dataset.p]; say('me', esc(p['사업명'])); viewProj(p); say('bot', `${pName(p)} — ${esc(p['단계'])}${isOpen(p) ? `, 입찰마감 ${ddTxt(p['입찰마감일'])}` : ''}${p['낙찰업체'] ? `, 낙찰 ${esc(p['낙찰업체'])}` : ''}.`, `사업별 묶음, 단계별 원본 ${(ITEMS[p['사업키']] || []).length}행`); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-p],[data-o],[data-rd]') && !e.target.matches('button')) e.target.click(); });
+
+panel.innerHTML = '<p class="lead">수집 자료를 읽는 중…</p>';
+fetch('data/latest.json', {cache:'no-store'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(raw => {
+    load(raw);
+    say('bot', '안녕하세요. 나라장터에서 매일 모은 스쿨넷 사업을 읽고 답합니다. 추천·어제 대비 변화·마감·단계·낙찰을 정리하고, 모든 답에 근거 자료를 붙여요.');
+    say('me', '오늘 브리핑');
+    answer('오늘 브리핑');
+  }).catch(err => {
+    panel.innerHTML = `<h2>자료를 읽지 못했어요</h2><p class="lead">data/latest.json을 불러오지 못했습니다(${esc(err.message)}). 잠시 뒤 새로고침해 주세요. 계속되면 노트북의 비서 단계 로그를 확인하세요.</p>`;
+    document.getElementById('hsub').textContent = '자료 없음';
+    alertBar('자료(data/latest.json)를 읽지 못했습니다');
+  });
+}
+</script>
+</body>
+</html>
