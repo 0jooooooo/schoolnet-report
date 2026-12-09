@@ -270,7 +270,7 @@ function load(raw){
   RECS = (raw.recs || []).map((r, i) => ({...r, i}));
   RMETA = raw.recs_meta || {};
   CH = raw.changes || {base:null, note:'자료 없음', list:[]};
-  document.getElementById('hsub').textContent = `자료 기준 ${ASOF || '시각 없음'} · 오늘 ${TODAY} · 나라장터 공공데이터 수집 결과 · AI 없이 규칙으로 동작`;
+  document.getElementById('hsub').textContent = `자료 기준 ${ASOF || '시각 없음'} 수집${raw.rebuilt_only && raw.built ? ` (화면만 다시 만듦 ${raw.built})` : ''} · 오늘 ${TODAY} · 나라장터 공공데이터 수집 결과 · AI 없이 규칙으로 동작`;
   document.getElementById('hsubm').textContent = ASOF ? `자료 ${md(day(ASOF))} ${hm(ASOF)}` : '자료 시각 없음';
   document.getElementById('srcs').textContent = `자료: 스쿨넷 사업 모니터 ${ASOF} · 사업 ${P.length}건 · 원본 ${Object.values(ITEMS).flat().length}행 · 추천 후보 ${num(RMETA['후보_스쿨넷']) + num(RMETA['후보_넓힌'])}건`;
   alertBar();
