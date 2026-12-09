@@ -24,12 +24,33 @@ a{color:var(--acc)}
 .brief{border:1px solid var(--line);border-radius:6px;padding:4px 16px 10px;margin:12px 0 18px;max-width:900px;font-size:14px;line-height:1.6}
 .brief .bhead{color:var(--mut);margin-top:8px}.brief h2{font-size:17px;margin:6px 0}.brief h3{font-size:15px;margin:14px 0 4px}
 .brief table{width:auto}.brief td,.brief th{white-space:normal;border:1px solid var(--line)}.brief li.nest{margin-left:18px;list-style:circle}
+.bar{top:43px}section.tbl{scroll-margin-top:90px}.dl{margin-left:10px;font-size:12px}
+
+.topnav{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;margin:0 0 10px;padding:6px 0;
+ background:var(--bg);border-bottom:1px solid var(--line);height:30px;box-sizing:content-box;font-family:"Malgun Gothic",system-ui,sans-serif}
+.topnav a,.topnav button{font:inherit;font-size:13px;line-height:1;padding:7px 12px;border:1px solid var(--line);border-radius:5px;
+ background:transparent;color:var(--fg,var(--ink,inherit));text-decoration:none;cursor:pointer;white-space:nowrap}
+.topnav a:hover,.topnav button:hover{border-color:var(--acc,#0a58ca);color:var(--acc,#0a58ca)}
+.topnav .ttl{margin-left:auto;color:var(--mut,var(--muted,#666));font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#briefing{scroll-margin-top:52px}
 </style></head><body>
+<nav class="topnav" aria-label="사이트 메뉴"><a href="index.html">홈</a><a href="assistant/">비서</a><a href="#briefing">브리핑 목록</a><button type="button" onclick="navBack('index.html')">뒤로</button><span class="ttl">스쿨넷 사업 모니터</span></nav><script>
+if(history.state==null)try{history.replaceState({navTop:1},"")}catch(e){}   // 새로 연 칸만(새로고침·뒤로로 온 칸의 상태는 그대로)
+function navBack(home){
+  var same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
+  var inPage=!(history.state&&history.state.navTop);
+  if(!(inPage||same)||history.length<=1){location.href=home;return}
+  var t=setTimeout(function(){location.href=home},400);  // 그래도 그대로면 홈으로
+  var c=function(){clearTimeout(t)};                     // 다른 페이지로 가거나(pagehide) 페이지 안 #이동(popstate)이면 취소
+  addEventListener("pagehide",c,{once:true});addEventListener("popstate",c,{once:true});
+  history.back();
+}
+</script>
 <h1>스쿨넷 사업 모니터</h1>
 <div class="sub"><a href="assistant/">사업 비서 열기 →</a></div>
-<div class="sub"><b><!--v-->마지막 갱신: 2026-12-08 19:33 (KST)<!--/v--></b> · 출처: 조달청 나라장터 공공데이터 API</div>
-<div class="sub"><!--v-->실행 2026-12-08 19:30:02 · 이번 실행 신규 5건 · <!--/v-->필터 통과 997건 · 사업 453건(부대용역 382) · 금액 단위 억 원 · 낙찰률은 낙찰 API 값, 없으면 낙찰금액÷(추정가격×1.1) "계산값" · 예산 대비 = 낙찰금액÷배정예산</div>
-<section class="brief"><div class="bhead">주간 브리핑 · 2026-12-04 <a href="briefing/2026-12-04.html">(따로 보기)</a></div><h2>스쿨넷 주간 브리핑 (2026-11-28 ~ 2026-12-04)</h2>
+<div class="sub"><b><!--v-->마지막 갱신: 2026-12-09 14:26 (KST)<!--/v--></b> · 출처: 조달청 나라장터 공공데이터 API</div>
+<div class="sub"><!--v-->실행 2026-12-09 14:25:43 · 이번 실행 신규 0건 · <!--/v-->필터 통과 997건 · 사업 453건(부대용역 382) · 금액 단위 억 원 · 낙찰률은 낙찰 API 값, 없으면 낙찰금액÷(추정가격×1.1) "계산값" · 예산 대비 = 낙찰금액÷배정예산</div>
+<section class="brief" id="briefing"><div class="bhead">주간 브리핑 · 2026-12-04 <a href="briefing/2026-12-04.html">(따로 보기)</a></div><h2>스쿨넷 주간 브리핑 (2026-11-28 ~ 2026-12-04)</h2>
 <p><b>한 줄 요약:</b> 서울 5단계 스쿨넷 1·2권역이 2026-12-01 사전규격에서 입찰공고로 넘어갔습니다(배정예산 1권역 290.2억 원, 2권역 165.3억 원, 입찰마감 2026-12-24 10:00).</p>
 <h3>이번 주 변화</h3>
 <p><b>사전규격 (1건)</b></p>
@@ -43,7 +64,7 @@ a{color:var(--acc)}
 <h3>학교 관점</h3>
 <ul><li>이번 주 사업 11건 가운데 학교명이 나온 사업은 1건이고, 연결된 학교는 1곳(경기도교육청)입니다.</li><li>서울의 학교당 배정예산 참고값은 1권역 2148.2만 원, 2권역 1223.4만 원입니다. 다만 두 권역 모두 학교수_참고가 1351로 같은 값입니다.</li><li>해석: 이 1351은 교육청 전체 학교 기준 참고값이므로, 권역별 실제 대상 학교 기준 단가는 아닙니다.</li><li>학교수·개교예정 변화는 2026-12-01이 첫 스냅샷이라 비교할 이전 자료가 없습니다.</li></ul>
 <h3>다음 주 볼 것</h3>
-<ol><li><b>2026-12-09 10:00 마감 3건</b> (개찰 11:00): 경기 「2027년 학교 무선인프라 통합유지관리 용역」 21.6억 원, 제주 「2027년~2028년 네트워크 및 정보보호시스템 유지관리 용역」 3.5억 원, 경북 「2027년 컴퓨터 및 네트워크 유지관리 용역」 0.8억 원.</li><li><b>이어지는 마감</b>: 경기 wNMS 라이선스(2026-12-11 10:00, 0.8억 원), 진흥원 스쿨넷서비스 운영지원(2026-12-15 10:00, 1.2억 원), 충북 「2027~2028년 네트워크 및 정보보호시스템 유지관리」(2026-12-18 10:00, 16.8억 원).</li><li><b>서울 1·2권역 변경공고 여부</b>(마감 2026-12-24 10:00)와 <b>입찰공고 단계인 대전·울산·충남·충북의 낙찰 등록 여부</b>.</li></ol><div class="sub blinks">지난 브리핑: <a href="briefing/2026-12-01.html">2026-12-01</a></div></section>
+<ol><li><b>2026-12-09 10:00 마감 3건</b> (개찰 11:00): 경기 「2027년 학교 무선인프라 통합유지관리 용역」 21.6억 원, 제주 「2027년~2028년 네트워크 및 정보보호시스템 유지관리 용역」 3.5억 원, 경북 「2027년 컴퓨터 및 네트워크 유지관리 용역」 0.8억 원.</li><li><b>이어지는 마감</b>: 경기 wNMS 라이선스(2026-12-11 10:00, 0.8억 원), 진흥원 스쿨넷서비스 운영지원(2026-12-15 10:00, 1.2억 원), 충북 「2027~2028년 네트워크 및 정보보호시스템 유지관리」(2026-12-18 10:00, 16.8억 원).</li><li><b>서울 1·2권역 변경공고 여부</b>(마감 2026-12-24 10:00)와 <b>입찰공고 단계인 대전·울산·충남·충북의 낙찰 등록 여부</b>.</li></ol><div class="sub blinks">브리핑 목록(지난 브리핑): <a href="briefing/2026-12-01.html">2026-12-01</a></div></section>
 <div class="bar"><label><input type="checkbox" id="showSub"> 부대용역(감리·설계·기술지도·재해예방) 보기</label></div>
 <div id="root"></div>
 <script>
@@ -54,18 +75,20 @@ const NUM=new Set(["배정예산","추정가격","낙찰금액","배정예산합
 const showSub=document.getElementById("showSub");
 const renders=[];
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const CSV={office:"data/by_office.csv",stage5:"data/stage5.csv"};  // 게시되는 CSV만(같은 사이트, download로 받기)
 function section(id,title){
   const t=D[id];const root=document.getElementById("root");
-  const box=document.createElement("div");
-  box.innerHTML=`<h2>${title}</h2><input type="search" placeholder="검색 (공백으로 여러 단어 AND)"><span class="cnt"></span><div class="wrap"><table><thead><tr>${t.cols.map(c=>`<th data-c="${c}">${esc(D.hdr[c]||c)}</th>`).join("")}</tr></thead><tbody></tbody></table></div>`;
+  const box=document.createElement("section");box.className="tbl";box.id=id;
+  const dl=CSV[id]?`<a class="dl" href="${CSV[id]}" download>CSV 받기</a>`:"";
+  box.innerHTML=`<h2>${title}${dl}</h2><input type="search" placeholder="검색 (공백으로 여러 단어 AND)"><span class="cnt"></span><div class="wrap"><table><thead><tr>${t.cols.map(c=>`<th data-c="${c}">${esc(D.hdr[c]||c)}</th>`).join("")}</tr></thead><tbody></tbody></table></div>`;
   root.appendChild(box);
   const tb=box.querySelector("tbody"),inp=box.querySelector("input"),cnt=box.querySelector(".cnt");
   const hasKind=t.cols.includes("분류");
   let sortC=null,dir=1;
   function cell(r,c){
     const [txt]=r[c];
-    if(c==="사업명"&&r["원문링크"]&&r["원문링크"][0]) return `<td class="w"><a href="${esc(r["원문링크"][0])}" target="_blank">${esc(txt)}</a></td>`;
-    if(c==="원문링크") return `<td>${txt?`<a href="${esc(txt)}" target="_blank">열기</a>`:""}</td>`;
+    if(c==="사업명"&&r["원문링크"]&&r["원문링크"][0]) return `<td class="w"><a href="${esc(r["원문링크"][0])}" target="_blank" rel="noopener">${esc(txt)}</a></td>`;
+    if(c==="원문링크") return `<td>${txt?`<a href="${esc(txt)}" target="_blank" rel="noopener">열기</a>`:""}</td>`;
     return `<td class="${NUM.has(c)?"n":WIDE.has(c)?"w":""}">${esc(txt)}</td>`;
   }
   function render(){
