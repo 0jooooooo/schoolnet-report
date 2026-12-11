@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>스쿨넷 주간 브리핑 2026-12-11</title>
+<style>
+:root{--bg:#fafafa;--fg:#1d1d1f;--mut:#666;--line:#ddd;--acc:#0a58ca}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--fg:#e8e8e8;--mut:#999;--line:#333;--acc:#6ea8fe}}
+body{margin:0 auto;max-width:860px;padding:16px;background:var(--bg);color:var(--fg);font:14px/1.6 "Malgun Gothic",system-ui,sans-serif}
+h2{font-size:19px}h3{font-size:16px;margin-top:22px;border-bottom:1px solid var(--line);padding-bottom:3px}
+table{border-collapse:collapse;margin:6px 0}th,td{border:1px solid var(--line);padding:3px 8px;text-align:left}
+li.nest{margin-left:18px;list-style:circle}a{color:var(--acc)}.mut{color:var(--mut)}
+
+.topnav{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;margin:0 0 10px;padding:6px 0;
+ background:var(--bg);border-bottom:1px solid var(--line);height:30px;box-sizing:content-box;font-family:"Malgun Gothic",system-ui,sans-serif}
+.topnav a,.topnav button{font:inherit;font-size:13px;line-height:1;padding:7px 12px;border:1px solid var(--line);border-radius:5px;
+ background:transparent;color:var(--fg,var(--ink,inherit));text-decoration:none;cursor:pointer;white-space:nowrap}
+.topnav a:hover,.topnav button:hover{border-color:var(--acc,#0a58ca);color:var(--acc,#0a58ca)}
+.topnav .ttl{margin-left:auto;color:var(--mut,var(--muted,#666));font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#briefing{scroll-margin-top:52px}
+</style></head><body><nav class="topnav" aria-label="사이트 메뉴"><a href="../index.html">홈</a><a href="../assistant/">비서</a><a href="../index.html#briefing">브리핑 목록</a><button type="button" onclick="navBack('../index.html')">뒤로</button><span class="ttl">주간 브리핑 2026-12-11</span></nav><script>
+if(history.state==null)try{history.replaceState({navTop:1},"")}catch(e){}   // 새로 연 칸만(새로고침·뒤로로 온 칸의 상태는 그대로)
+function navBack(home){
+  var same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
+  var inPage=!(history.state&&history.state.navTop);
+  if(!(inPage||same)||history.length<=1){location.href=home;return}
+  var t=setTimeout(function(){location.href=home},400);  // 그래도 그대로면 홈으로
+  var c=function(){clearTimeout(t)};                     // 다른 페이지로 가거나(pagehide) 페이지 안 #이동(popstate)이면 취소
+  addEventListener("pagehide",c,{once:true});addEventListener("popstate",c,{once:true});
+  history.back();
+}
+</script>
+<h2>스쿨넷 주간 브리핑 (2026-12-05 ~ 2026-12-11)</h2>
+<p><b>한 줄 요약:</b> 서울 5단계 스쿨넷 1·2권역 입찰공고가 2026-12-08에 취소공고되고 2026-12-09에 새 공고번호로 다시 등록됐습니다. 입찰마감은 2026-12-24 10:00에서 2026-12-28 10:00으로 바뀌었고, 배정예산은 290.2억 원·165.3억 원으로 그대로입니다.</p>
+<h3>지난주 &quot;다음 주 볼 것&quot; 점검</h3>
+<ol><li><b>2026-12-09 10:00 마감 3건</b></li><li class="nest">경기 「2027년 학교 무선인프라 통합유지관리 용역」(21.6억 원): 2026-12-09 11:26에 <b>재공고</b>(R26BK01891138)가 올라왔습니다. 계약방법은 일반경쟁, 새 마감은 2026-12-23 10:00입니다.</li><li class="nest">제주 「2027년~2028년 네트워크 및 정보보호시스템 유지관리 용역」(3.5억 원): 이번 묶음에 결과 자료 없음.</li><li class="nest">경북 「2027년 컴퓨터 및 네트워크 유지관리 용역」(0.8억 원): <b>낙찰</b>. 경안정보기술(주)가 0.7억 원에 낙찰했고, 참가업체 30곳, 낙찰률 88.018%입니다. 개찰 2026-12-09 14:09, 낙찰등록 2026-12-09 16:55.</li><li><b>이어지는 마감</b></li><li class="nest">경기 wNMS 라이선스(2026-12-11 10:00 마감): 2026-12-11 14:23에 <b>재공고</b>(R26BK01898574)가 올라왔습니다. 새 마감은 2026-12-22 10:00입니다.</li><li class="nest">진흥원 스쿨넷서비스 운영지원(2026-12-15 10:00), 충북 네트워크 및 정보보호시스템 유지관리(2026-12-18 10:00): 마감 전이며 일정이 그대로입니다.</li><li><b>서울 1·2권역</b>: 변경공고가 아니라 <b>취소 후 새 공고</b>로 진행됐습니다(아래 참고). 대전·울산·충남·충북은 이번 주 낙찰 등록이 없고, 계속 입찰공고 단계입니다.</li></ol>
+<h3>이번 주 변화</h3>
+<p><b>사전규격:</b> 변화 없음.</p>
+<p><b>입찰공고</b>(공고번호 7건, 부대용역 별도 1건 경기도교육청)</p>
+<ul><li><b>서울 5단계 1·2권역</b>: 2026-12-08 15:13·15:16에 기존 공고(R26BK01810371, R26BK01810454)의 취소공고(차수 001)가 나왔습니다. 다음 날 같은 사업명과 금액으로 새 공고가 등록됐습니다.</li><li class="nest">1권역: R26BK01889098, 2026-12-09 12:34 공고, 추정가격 263.8억 원 / 배정예산 290.2억 원.</li><li class="nest">2권역: R26BK01889585, 2026-12-09 12:46 공고, 추정가격 150.3억 원 / 배정예산 165.3억 원.</li><li class="nest">두 공고 모두 제한경쟁·협상에 의한 계약이며, 입찰마감은 2026-12-28 10:00입니다.</li><li class="nest">해석: 금액·계약방법은 그대로이고 공고번호와 마감일만 바뀌었으므로, 공고 내용을 일부 손보기 위한 재등록으로 보입니다. 다만 취소 사유는 자료 없음.</li><li><b>경기 재공고 2건</b>:</li><li class="nest">무선인프라 통합유지관리 용역: 21.6억 원, 마감 2026-12-23 10:00.</li><li class="nest">wNMS 라이선스 구매: 추정가격 0.8억 원, 규격가격동시입찰, 마감 2026-12-22 10:00.</li><li class="nest">해석: 경기의 두 사업이 모두 직전 마감 직후 재공고됐습니다. 1차 입찰이 성립하지 않았을 가능성이 있으나, 유찰 여부는 자료 없음.</li><li><b>대전 「2027년 학교 유선네트워크 통합유지관리 사업」</b>: 신규 등록공고입니다. 추정가격 3.6억 원, 배정예산 3.9억 원, 마감 2026-12-22 10:00.</li></ul>
+<p><b>낙찰</b>(2건)</p>
+<ul><li><b>인천 「2027년 3월 신설학교 무선통신장비 도입 및 설치 사업」</b>: 주식회사 세종아이티엘이 7.0억 원에 낙찰했습니다(배정예산 8.0억 원). 참가업체 2곳, 낙찰률 88.0%입니다. 개찰은 2026-11-30 16:17이고, 낙찰등록이 2026-12-08 08:52여서 이번 주에 집계됐습니다.</li><li><b>경북 「2027년 컴퓨터 및 네트워크 유지관리 용역」</b>: 경안정보기술(주)가 0.7억 원에 낙찰했습니다(배정예산 0.8억 원). 낙찰방법은 소액수의견적, 참가업체 30곳, 낙찰률 88.018%입니다.</li></ul>
+<h3>5단계 현황</h3>
+<p>이번 주 단계가 바뀐 시도는 없습니다(0곳).</p>
+<ul><li><b>서울 1·2권역</b>은 입찰공고 단계를 유지했지만, 공고번호가 바뀌었습니다.</li><li class="nest">1권역: R26BK01810371 → R26BK01889098</li><li class="nest">2권역: R26BK01810454 → R26BK01889585</li><li class="nest">1권역 배정예산은 사전규격(2026-10-27) 때 288.0억 원이었고 현재 290.2억 원입니다.</li><li>현재 단계별 시도 분포:</li><li class="nest">낙찰: 부산·광주·강원·전북·전남·경북</li><li class="nest">입찰공고: 서울 1·2권역, 대전, 울산, 충북, 충남</li><li class="nest">사전규격: 경남, 제주</li><li class="nest">5단계 공고 없음: 대구, 인천, 세종, 경기</li></ul>
+<h3>학교 관점</h3>
+<p>이번 주 사업 8건 가운데 학교명이 나온 사업은 0건이고, 학교 데이터 갱신도 없습니다.</p>
+<h3>다음 주 볼 것</h3>
+<ol><li><b>2026-12-15 10:00 / 2026-12-18 10:00 마감</b>: 진흥원 「2027년 스쿨넷서비스 운영지원」(1.2억 원, 개찰 2026-12-15 11:00)과 충북 「2027~2028년 네트워크 및 정보보호시스템 유지관리」(16.8억 원, 개찰 2026-12-18 11:00).</li><li><b>이어지는 마감</b>:</li><li class="nest">2026-12-22 10:00: 대전 유선네트워크 통합유지관리(3.6억 원), 경기 wNMS 재공고(0.8억 원)</li><li class="nest">2026-12-23 10:00: 경기 무선인프라 재공고(21.6억 원)</li><li><b>서울 1·2권역 새 공고</b>(마감 2026-12-28 10:00)의 추가 변경 여부와, 대전·울산·충남·충북 5단계의 낙찰 등록 여부.</li></ol>
+</body></html>
